@@ -12,4 +12,4 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - run: ./mvnw -B -ntp -Dspring.profiles.active=test -Dorekit.data.path=orekit-data-master verify
+      - run: ./mvnw -B -ntp verify

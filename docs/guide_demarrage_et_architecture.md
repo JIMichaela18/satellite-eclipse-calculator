@@ -35,14 +35,13 @@ satellite-eclipse-calculator/
 │   │   ├── service/               # Services métier
 │   │   │   ├── EclipseCalculatorService.java
 │   │   │   └── OrekitDataLoader.java
-│   │   ├── utils/                 # Utilitaires
-│   │   │   └── OrekitDataDownloader.java
 │   │   └── SatelliteEclipseCalculatorApplication.java
 │   └── main/resources/
 │       └── application.properties # Configuration
-├── orekit-data/                   # Données Orekit
-│   ├── UTC-TAI.history            # Historique UTC-TAI
-│   └── eopc04_IAU2000.62-now      # Paramètres d'orientation Terre
+├── orekit-data-master/            # Jeu de données versionné
+│   ├── tai-utc.dat                # Historique UTC/TAI
+│   ├── Earth-Orientation-Parameters/
+│   └── DE-430-ephemerides/
 ├── docs/                          # Documentation
 └── pom.xml                        # Configuration Maven
 ```
@@ -68,11 +67,9 @@ Le contrôleur `EclipseCalculatorController` expose l'API REST et gère les requ
   - Vérification de l'existence des fichiers de données
   - Configuration du `DataProvidersManager` d'Orekit
 
-#### 3. Utils (Utilitaires)
+#### 3. Chargement des données
 
-- `OrekitDataDownloader` : Gère le téléchargement ou la création des données Orekit
-  - Téléchargement depuis les serveurs officiels
-  - Création de fichiers minimaux en cas d'échec
+`OrekitDataLoader` lit les propriétés Spring, valide UTC, EOP et les éphémérides du Soleil, puis expose un contexte privé au service de calcul. Le téléchargement implicite et la création de fichiers approximatifs ont été supprimés.
 
 #### 4. DTOs (Objets de transfert de données)
 
@@ -149,94 +146,21 @@ Pour confirmer que l'application a démarré correctement :
 
 ## Gestion des données Orekit
 
-### Fichiers essentiels
+La configuration de référence est décrite dans le [README](../README.md#données-orekit). Le chemin par défaut est `orekit-data-master/`, résolu depuis le répertoire courant. Utiliser `OREKIT_DATA_PATH` ou `orekit.data.path` pour le modifier, et `OREKIT_DATA_VALIDATION_DATE` ou `orekit.data.validation-date` pour choisir la date de contrôle.
 
-L'application nécessite deux fichiers de données Orekit critiques :
+### Flux de chargement
 
-1. **UTC-TAI.history** : Contient l'historique des écarts entre les échelles de temps UTC et TAI.
+1. Spring injecte la configuration dans `OrekitDataLoader`.
+2. Le chargeur vérifie que le répertoire configuré existe et est lisible.
+3. Un contexte Orekit privé lit UTC/TAI et l’historique EOP.
+4. La date de contrôle est vérifiée dans la couverture EOP ; une transformation terrestre et une position du Soleil sont calculées à cet instant.
+5. Le contexte est exposé au service uniquement après réussite des contrôles. Un échec arrête le démarrage avec un diagnostic serveur.
 
-   **Format critique** : Ce fichier doit **exactement** respecter le format officiel de l'IERS :
+### Données nécessaires
 
-   ```text
-   ---------------
-   UTC-TAI.history
-   ---------------
-   RELATIONSHIP BETWEEN TAI AND UTC
-   ------------------------------------------------------------------------------- 
-   Limits of validity(at 0h UTC)       TAI - UTC  
-   
-   1961  Jan.  1 - 1961  Aug.  1     1.422 818 0s + (MJD - 37 300) x 0.001 296s
-         Aug.  1 - 1962  Jan.  1     1.372 818 0s +        ""
-   1962  Jan.  1 - 1963  Nov.  1     1.845 858 0s + (MJD - 37 665) x 0.001 123 2s
-   1963  Nov.  1 - 1964  Jan.  1     1.945 858 0s +        ""
-   ...
-   ```
-   
-   **Éléments importants** :
-   - Télécharger le fichier directement depuis la source officielle : [UTC-TAI.history](https://hpiers.obspm.fr/iers/bul/bulc/UTC-TAI.history)
-   - **Ne pas modifier** le format, même si certaines sections semblent être des commentaires
-   - Conserver les en-têtes, les tirets, les espaces et le formatage exact
-   - **À savoir** : Un format incorrect de ce fichier est la cause la plus fréquente d'erreurs 500 lors des appels API
+Le jeu versionné fournit `tai-utc.dat`, les fichiers `finals2000A.all` et une éphéméride binaire DE-430. Les autres formats officiellement reconnus par Orekit peuvent être utilisés avec un jeu cohérent. Conserver les fichiers officiels sans les simplifier.
 
-2. **eopc04_IAU2000.62-now** : Contient les paramètres d'orientation de la Terre (EOP).
-
-   Format attendu :
-
-   ```text
-   # Date MJD      TAI-UTC  x_pole   y_pole   UT1-UTC   LOD     dPsi     dEpsilon   dX       dY
-   # (0h UTC)      (s)      (")      (")      (s)       (s)     (mas)    (mas)      (mas)    (mas)
-   59669 37.0 0.043170 0.377392 0.0340052 0.0017792 -0.002710 -0.005254 -0.000239 -0.000268
-   59670 37.0 0.042724 0.377892 0.0339954 0.0024000 -0.002708 -0.005220 -0.000240 -0.000270
-   ...
-   ```
-   
-   **Source officielle** : [Fichiers IERS EOP](https://hpiers.obspm.fr/iers/eop/eopc04)
-
-### Flux de chargement des données
-
-Lors du démarrage de l'application, la séquence suivante s'exécute :
-
-1. La classe `OrekitDataLoader` est initialisée (via `@PostConstruct`)
-2. Vérification de l'existence du répertoire `orekit-data`
-   - Si absent, création du répertoire
-3. Vérification de la présence des fichiers essentiels
-   - Si manquants, un avertissement est émis dans les logs
-4. Configuration du `DataProvidersManager` d'Orekit avec le répertoire
-5. Les données sont chargées et disponibles pour les calculs
-
-**Note concernant l'initialisation** : Lors de cette phase, Orekit parcourt les fichiers dans le répertoire `orekit-data` et les analyse en fonction de leur nom et de leur extension. Si un fichier est présent mais mal formaté, l'application peut démarrer mais échouera plus tard lors des calculs. C'est pourquoi il est essentiel de s'assurer que les fichiers ont le bon format.
-
-### Solutions aux problèmes courants
-
-Si les données Orekit ne sont pas correctement chargées ou si vous rencontrez des erreurs 500 lors de l'utilisation de l'API :
-
-1. **Erreur 'no IERS UTC-TAI history data loaded'** :
-   - Téléchargez à nouveau le fichier `UTC-TAI.history` depuis la source officielle
-   - Ne modifiez pas son format, même si certaines parties semblent être des commentaires ou des en-têtes
-   - Consultez notre [document sur les erreurs connues](./erreurs_connues.md) pour plus de détails
-
-2. **Vérifier l'existence des fichiers** :
-
-   ```bash
-   ls -la satellite-eclipse-calculator/orekit-data/
-   ```
-
-3. **Vérifier que les fichiers n'ont pas d'extensions supplémentaires** : 
-   - Par exemple, si le fichier a été téléchargé comme `UTC-TAI.history.txt`, renommez-le en `UTC-TAI.history`
-
-4. **Vérifier les permissions** : Les fichiers doivent être lisibles
-
-   ```bash
-   chmod 644 satellite-eclipse-calculator/orekit-data/*
-   ```
-
-5. **Redémarrer l'application après avoir corrigé les fichiers** :
-
-   ```bash
-   mvn spring-boot:run
-   ```
-
-**Important** : Nous avons constaté que les erreurs les plus fréquentes sont liées au format du fichier `UTC-TAI.history`. Dans notre cas, la résolution a consisté à utiliser le fichier original sans modification.
+Le contrôle d’initialisation porte sur la date configurée ; vérifier séparément que les données couvrent les périodes de calcul souhaitées. Les mises à jour sont préparées hors de l’application, puis chargées après redémarrage.
 
 ## Points d'API
 

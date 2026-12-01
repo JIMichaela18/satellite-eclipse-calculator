@@ -11,11 +11,9 @@ import org.hipparchus.geometry.euclidean.threed.Vector3D;
 import org.hipparchus.ode.events.Action;
 import org.hipparchus.util.FastMath;
 import org.orekit.bodies.CelestialBody;
-import org.orekit.bodies.CelestialBodyFactory;
 import org.orekit.bodies.GeodeticPoint;
 import org.orekit.bodies.OneAxisEllipsoid;
-import org.orekit.frames.Frame;
-import org.orekit.frames.FramesFactory;
+import org.orekit.data.LazyLoadedDataContext;
 import org.orekit.orbits.CartesianOrbit;
 import org.orekit.propagation.Propagator;
 import org.orekit.propagation.SpacecraftState;
@@ -29,7 +27,7 @@ import org.orekit.propagation.sampling.OrekitFixedStepHandler;
 import org.orekit.propagation.sampling.OrekitStepHandler;
 import org.orekit.propagation.sampling.OrekitStepInterpolator;
 import org.orekit.time.AbsoluteDate;
-import org.orekit.time.TimeScalesFactory;
+import org.orekit.time.UTCScale;
 import org.orekit.utils.Constants;
 import org.orekit.utils.IERSConventions;
 import org.orekit.utils.PVCoordinates;
@@ -65,27 +63,28 @@ public class EclipseCalculatorService {
                 request.getTleData().getSatelliteName());
         
         try {
+            LazyLoadedDataContext context = dataLoader.getDataContext();
+            UTCScale utc = context.getTimeScales().getUTC();
             // Création de l'objet TLE à partir des données
-            TLE tle = new TLE(request.getTleData().getLine1(), request.getTleData().getLine2());
+            TLE tle = new TLE(request.getTleData().getLine1(), request.getTleData().getLine2(), utc);
             
             // Convertir les instants Java en dates Orekit
             AbsoluteDate startDate = new AbsoluteDate(Date.from(request.getStartDate()), 
-                    TimeScalesFactory.getUTC());
+                    utc);
             AbsoluteDate endDate = new AbsoluteDate(Date.from(request.getEndDate()), 
-                    TimeScalesFactory.getUTC());
+                    utc);
             
             // Créer le propagateur TLE
-            Propagator propagator = TLEPropagator.selectExtrapolator(tle);
+            Propagator propagator = TLEPropagator.selectExtrapolator(tle, context.getFrames());
 
             System.out.println("propagator: " + propagator);
             
             // Obtenir les corps célestes pour la détection d'éclipse
-            Frame inertialFrame = FramesFactory.getEME2000();
-            CelestialBody sun = CelestialBodyFactory.getSun();
+            CelestialBody sun = context.getCelestialBodies().getSun();
             OneAxisEllipsoid earth = new OneAxisEllipsoid(
                     Constants.WGS84_EARTH_EQUATORIAL_RADIUS,
                     Constants.WGS84_EARTH_FLATTENING,
-                    FramesFactory.getITRF(IERSConventions.IERS_2010, true));
+                    context.getFrames().getITRF(IERSConventions.IERS_2010, true));
             
             // Créer le détecteur d'éclipse pour le Soleil
             final List<EclipsePeriod> eclipsePeriods = new ArrayList<>();
@@ -103,7 +102,7 @@ public class EclipseCalculatorService {
                 public Action eventOccurred(SpacecraftState s, EclipseDetector detector, boolean increasing) {
                     AbsoluteDate currentDate = s.getDate();
                     Instant currentInstant = Instant.ofEpochMilli(
-                            currentDate.toDate(TimeScalesFactory.getUTC()).getTime());
+                            currentDate.toDate(utc).getTime());
                     // Keep the millisecond conversion inside the requested window.
                     if (currentInstant.isBefore(request.getStartDate())) {
                         currentInstant = request.getStartDate();

@@ -25,8 +25,7 @@ class EclipseCalculatorServiceTest {
 
     @BeforeAll
     static void loadFrozenDataAndFindACompleteEclipse() {
-        System.setProperty("orekit.data.path", System.getProperty("orekit.data.path", "orekit-data-master"));
-        OrekitDataLoader loader = new OrekitDataLoader();
+        OrekitDataLoader loader = new OrekitDataLoader("orekit-data-master", "2000-01-01T12:00:00Z");
         loader.initialize();
         service = new EclipseCalculatorService(loader);
         Instant start = Instant.parse("2022-03-26T00:00:00Z");

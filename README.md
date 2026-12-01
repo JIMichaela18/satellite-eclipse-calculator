@@ -7,36 +7,57 @@ Ce projet est un microservice Spring Boot qui utilise la bibliothèque Orekit po
 - Calcul précis des périodes d'éclipse (entrée et sortie d'ombre)
 - Utilisation des TLE pour la propagation d'orbite
 - Intégration avec les API REST du simulateur de batterie
-- Téléchargement automatique des données Orekit nécessaires
+- Données Orekit versionnées et vérifiées avant le démarrage du service
 
 ## Prérequis
 
 - Java 17
 - Maven 3.6+
-- Accès Internet (pour le téléchargement initial des données Orekit)
+- Jeu de données `orekit-data-master/` fourni dans le dépôt ; accès Internet pour la première installation des dépendances Maven
 
 ## Installation et Démarrage
 
 1. Cloner le dépôt
 ```bash
-git clone <url-du-repo>
+git clone https://github.com/MdialloC19/satellite-eclipse-calculator.git
 cd satellite-eclipse-calculator
 ```
 
 2. Compiler le projet
 ```bash
-mvn clean install
+./mvnw verify
 ```
 
 3. Exécuter l'application
 ```bash
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
 4. Pour exécuter avec l'exemple
 ```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=example
+./mvnw spring-boot:run -Dspring-boot.run.profiles=example
 ```
+
+## Données Orekit
+
+Depuis la racine du dépôt, le démarrage utilise le jeu versionné dans `orekit-data-master/`. Il contient notamment `tai-utc.dat` pour UTC/TAI, `finals2000A.all` pour l’orientation terrestre et `lnxp1990.430` pour les éphémérides JPL. Le chargeur utilise les formats reconnus par Orekit : il lit les données, puis calcule une transformation terrestre et la position du Soleil à une date de contrôle.
+
+| Propriété Spring | Variable d’environnement | Valeur par défaut |
+| --- | --- | --- |
+| `orekit.data.path` | `OREKIT_DATA_PATH` | `orekit-data-master` |
+| `orekit.data.validation-date` | `OREKIT_DATA_VALIDATION_DATE` | `2000-01-01T12:00:00Z` |
+
+Le chemin relatif est résolu depuis le répertoire courant. Pour lancer le JAR depuis un autre emplacement, fournir un chemin absolu vers les données :
+
+```bash
+OREKIT_DATA_PATH=/chemin/absolu/orekit-data-master java -jar target/satellite-eclipse-calculator-0.0.1-SNAPSHOT.jar
+```
+
+La date de contrôle doit être couverte par les EOP et les éphémérides du jeu choisi. Elle permet de tester une lecture et un calcul réels au démarrage ; elle ne garantit pas la couverture de toutes les dates des requêtes ni la fraîcheur des données. Pour un jeu limité à une autre période, régler `OREKIT_DATA_VALIDATION_DATE` sur un instant de cette période.
+
+Un dossier absent, incomplet ou des données illisibles font échouer le démarrage avec le chemin et le composant en cause dans les journaux. Les données sont chargées dans un contexte propre au service, réutilisé ensuite pour les calculs. Le démarrage utilise uniquement le répertoire configuré : le téléchargement implicite et la génération de fichiers approximatifs ont été supprimés.
+
+Pour installer un autre jeu, le préparer depuis une source de confiance telle que le [dépôt de données Orekit](https://gitlab.orekit.org/orekit/orekit-data), conserver les fichiers officiels et leurs formats, puis configurer son chemin et sa date de contrôle. Redémarrer le service après remplacement. Le jeu du dépôt sert aux tests reproductibles ; une utilisation opérationnelle demande des données adaptées à la période étudiée.
 
 ## Utilisation
 
@@ -143,23 +164,20 @@ Le service peut être configuré via le fichier `application.properties`:
 server.port=8081
 
 # Chemin des données Orekit
-orekit.data.path=src/main/resources/orekit-data
+orekit.data.path=orekit-data-master
+orekit.data.validation-date=2000-01-01T12:00:00Z
 ```
 
 ## Dépannage
 
-Si vous rencontrez des problèmes avec les données Orekit:
-
-1. Vérifiez que le téléchargement automatique a fonctionné
-2. Vous pouvez manuellement télécharger les données depuis [le dépôt Gitlab d'Orekit](https://gitlab.orekit.org/orekit/orekit-data/-/archive/master/orekit-data-master.zip)
-3. Extrayez le fichier ZIP dans le dossier `src/main/resources/orekit-data`
+Si le démarrage échoue, vérifier le chemin affiché et le composant indiqué : UTC, EOP ou éphémérides solaires JPL. Installer un jeu officiel complet, vérifier sa couverture à la date de contrôle et redémarrer. Les fichiers vides ou simplifiés ne remplacent pas les données officielles. Voir le [guide des erreurs](docs/erreurs_connues.md).
 
 ## Vérification locale
 
 ```bash
-./mvnw -B -ntp -Dspring.profiles.active=test -Dorekit.data.path=orekit-data-master verify
+./mvnw -B -ntp verify
 ```
 
-Les tests utilisent les données Orekit versionnées dans le dépôt et un TLE figé de mars 2022, évalué près de son époque. Ils vérifient les erreurs HTTP, les éclipses complètes, les fenêtres tronquées et les fenêtres entièrement dans l’ombre ou au soleil. Le profil `test` désactive le téléchargement automatique.
+Les tests utilisent les données Orekit versionnées dans le dépôt et un TLE figé de mars 2022, évalué près de son époque. Ils vérifient les erreurs HTTP, les éclipses complètes, les fenêtres tronquées et les fenêtres entièrement dans l’ombre ou au soleil. Le chargement est identique avec ou sans profil de test. Des tests dédiés couvrent les répertoires absents, les données manquantes/corrompues, les éphémérides tronquées, les paramètres Spring et l’isolation des contextes.
 
 Ces tests contrôlent la cohérence des intervalles avec Orekit ; ils ne constituent pas une validation indépendante de la précision orbitale. La validation complète des TLE, la fraîcheur des données et les limites de charge restent à renforcer avant une utilisation opérationnelle.
