@@ -49,7 +49,7 @@ L'API expose un endpoint principal pour le calcul des périodes d'éclipse:
 Exemple de requête:
 ```json
 {
-  "tleData": {
+  "tle": {
     "satelliteName": "ISS (ZARYA)",
     "line1": "1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9990",
     "line2": "2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334473"
@@ -77,6 +77,10 @@ Exemple de réponse:
   }
 ]
 ```
+
+### Réponses d’erreur
+
+Le champ JSON attendu est `tle`. Son absence, sa valeur `null` ou un corps JSON illisible donnent une réponse `400` avant le calcul. Une erreur interne renvoie `500` avec un message générique et un `requestId` à retrouver dans les journaux du serveur ; ni les traces Java ni le message interne ne sont envoyés au client. Les autres validations d’entrée restent à renforcer.
 
 ### Intégration avec le Simulateur de Batterie
 

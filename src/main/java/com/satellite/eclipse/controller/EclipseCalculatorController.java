@@ -1,10 +1,8 @@
 package com.satellite.eclipse.controller;
 
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,6 +37,9 @@ public class EclipseCalculatorController {
      */
     @PostMapping("/calculate")
     public ResponseEntity<?> calculateEclipsePeriods(@RequestBody EclipseRequest request) {
+        if (request == null || request.getTleData() == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Le champ tle est requis"));
+        }
         log.info("Réception d'une requête de calcul d'éclipse pour le satellite: {}", 
                 request.getTleData().getSatelliteName());
         
@@ -46,18 +47,11 @@ public class EclipseCalculatorController {
             List<EclipsePeriod> eclipsePeriods = eclipseCalculatorService.calculateEclipsePeriods(request);
             return ResponseEntity.ok(eclipsePeriods);
         } catch (Exception e) {
-            log.error("Erreur lors du calcul des périodes d'éclipse: {}", e.getMessage(), e);
-            
-            // Créer une réponse avec des informations détaillées sur l'erreur pour le débogage
-            Map<String, Object> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Erreur lors du calcul des périodes d'éclipse");
-            errorResponse.put("message", e.getMessage());
-            errorResponse.put("stackTrace", Arrays.stream(e.getStackTrace())
-                    .map(StackTraceElement::toString)
-                    .limit(20)
-                    .collect(Collectors.toList()));
-            
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+            String requestId = UUID.randomUUID().toString();
+            log.error("Erreur lors du calcul des périodes d'éclipse [requestId={}]", requestId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    "error", "Erreur lors du calcul des périodes d'éclipse",
+                    "requestId", requestId));
         }
     }
 }
