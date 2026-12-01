@@ -89,39 +89,37 @@ public class EclipseCalculatorService {
             
             // Créer le détecteur d'éclipse pour le Soleil
             final List<EclipsePeriod> eclipsePeriods = new ArrayList<>();
-            final boolean[] inEclipse = {false};
             final Instant[] entryTime = {null};
             
             // Handler d'événement pour l'éclipse
             EventHandler<EclipseDetector> eclipseHandler = new EventHandler<EclipseDetector>() {
                 @Override
+                public void init(SpacecraftState initialState, AbsoluteDate target, EclipseDetector detector) {
+                    // The requested window can start after the physical eclipse entry.
+                    entryTime[0] = detector.g(initialState) <= 0.0 ? request.getStartDate() : null;
+                }
+
+                @Override
                 public Action eventOccurred(SpacecraftState s, EclipseDetector detector, boolean increasing) {
                     AbsoluteDate currentDate = s.getDate();
                     Instant currentInstant = Instant.ofEpochMilli(
                             currentDate.toDate(TimeScalesFactory.getUTC()).getTime());
+                    // Keep the millisecond conversion inside the requested window.
+                    if (currentInstant.isBefore(request.getStartDate())) {
+                        currentInstant = request.getStartDate();
+                    } else if (currentInstant.isAfter(request.getEndDate())) {
+                        currentInstant = request.getEndDate();
+                    }
                     
                     if (!increasing) { // Entrée dans l'éclipse
-                        inEclipse[0] = true;
-                        entryTime[0] = currentInstant;
+                        if (entryTime[0] == null) {
+                            entryTime[0] = currentInstant;
+                        }
                         logger.debug("Entrée en éclipse à {}", currentInstant);
                     } else { // Sortie de l'éclipse
-                        inEclipse[0] = false;
-                        
                         if (entryTime[0] != null) {
-                            // Calculer la durée de l'éclipse
-                            double durationMinutes = Duration.between(entryTime[0], currentInstant)
-                                    .getSeconds() / 60.0;
-                            
-                            // Ajouter la période d'éclipse à la liste
-                            eclipsePeriods.add(new EclipsePeriod(
-                                    entryTime[0],
-                                    currentInstant,
-                                    durationMinutes,
-                                    "umbra"
-                            ));
-                            
-                            logger.debug("Sortie d'éclipse à {}, durée: {} minutes", 
-                                    currentInstant, durationMinutes);
+                            addPeriod(eclipsePeriods, entryTime[0], currentInstant);
+                            logger.debug("Sortie d'éclipse à {}", currentInstant);
                         }
                         
                         entryTime[0] = null;
@@ -150,6 +148,9 @@ public class EclipseCalculatorService {
             
             // Propager l'orbite pour calculer les éclipses
             propagator.propagate(startDate, endDate);
+            if (entryTime[0] != null) {
+                addPeriod(eclipsePeriods, entryTime[0], request.getEndDate());
+            }
             
             logger.info("Calcul terminé. Nombre de périodes d'éclipse trouvées: {}", eclipsePeriods.size());
             return eclipsePeriods;
@@ -157,6 +158,14 @@ public class EclipseCalculatorService {
         } catch (Exception e) {
             logger.error("Erreur lors du calcul des périodes d'éclipse", e);
             throw new RuntimeException("Erreur lors du calcul des périodes d'éclipse", e);
+        }
+    }
+
+    private static void addPeriod(List<EclipsePeriod> periods, Instant entry, Instant exit) {
+        if (exit.isAfter(entry)) {
+            Duration duration = Duration.between(entry, exit);
+            double durationMinutes = (duration.getSeconds() + duration.getNano() / 1_000_000_000.0) / 60.0;
+            periods.add(new EclipsePeriod(entry, exit, durationMinutes, "umbra"));
         }
     }
 }

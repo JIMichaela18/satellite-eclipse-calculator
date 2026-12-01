@@ -78,6 +78,10 @@ Exemple de réponse:
 ]
 ```
 
+### Éclipses aux limites de la fenêtre
+
+La réponse conserve uniquement la partie de chaque éclipse située entre `startDate` et `endDate`. Si le satellite est déjà dans l’ombre au début, `entryTime` vaut `startDate`. S’il est encore dans l’ombre à la fin, `exitTime` vaut `endDate`. Ces bornes peuvent donc être des limites de calcul, sans être les instants physiques d’entrée ou de sortie d’ombre. `durationMinutes` mesure cette portion et conserve les fractions de seconde. La détection concerne l’ombre totale (`umbra`).
+
 ### Réponses d’erreur
 
 Le champ JSON attendu est `tle`. Son absence, sa valeur `null` ou un corps JSON illisible donnent une réponse `400` avant le calcul. Une erreur interne renvoie `500` avec un message générique et un `requestId` à retrouver dans les journaux du serveur ; ni les traces Java ni le message interne ne sont envoyés au client. Les autres validations d’entrée restent à renforcer.
@@ -149,3 +153,13 @@ Si vous rencontrez des problèmes avec les données Orekit:
 1. Vérifiez que le téléchargement automatique a fonctionné
 2. Vous pouvez manuellement télécharger les données depuis [le dépôt Gitlab d'Orekit](https://gitlab.orekit.org/orekit/orekit-data/-/archive/master/orekit-data-master.zip)
 3. Extrayez le fichier ZIP dans le dossier `src/main/resources/orekit-data`
+
+## Vérification locale
+
+```bash
+./mvnw -B -ntp -Dspring.profiles.active=test -Dorekit.data.path=orekit-data-master verify
+```
+
+Les tests utilisent les données Orekit versionnées dans le dépôt et un TLE figé de mars 2022, évalué près de son époque. Ils vérifient les erreurs HTTP, les éclipses complètes, les fenêtres tronquées et les fenêtres entièrement dans l’ombre ou au soleil. Le profil `test` désactive le téléchargement automatique.
+
+Ces tests contrôlent la cohérence des intervalles avec Orekit ; ils ne constituent pas une validation indépendante de la précision orbitale. La validation complète des TLE, la fraîcheur des données et les limites de charge restent à renforcer avant une utilisation opérationnelle.
