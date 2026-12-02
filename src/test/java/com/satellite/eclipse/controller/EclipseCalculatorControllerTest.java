@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.satellite.eclipse.model.EclipseRequest;
 import com.satellite.eclipse.service.EclipseCalculatorService;
+import com.satellite.eclipse.exception.InvalidEclipseRequestException;
 
 class EclipseCalculatorControllerTest {
     private static final String REQUEST = """
@@ -66,6 +67,16 @@ class EclipseCalculatorControllerTest {
                 .andReturn().getResponse().getContentAsString();
         String requestId = new ObjectMapper().readTree(response).get("requestId").asText();
         assertDoesNotThrow(() -> UUID.fromString(requestId));
+    }
+
+    @Test
+    void returnsAClientErrorWhenTheRequestedDataIsNotCovered() throws Exception {
+        when(service.calculateEclipsePeriods(any()))
+                .thenThrow(new InvalidEclipseRequestException("Période hors de la couverture EOP"));
+        mvc.perform(post("/api/eclipse/calculate").contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Période hors de la couverture EOP"))
+                .andExpect(jsonPath("$.stackTrace").doesNotExist());
     }
 
     @ParameterizedTest

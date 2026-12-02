@@ -4,7 +4,7 @@ Ce projet est un microservice Spring Boot qui utilise la bibliothèque Orekit po
 
 ## Fonctionnalités
 
-- Calcul précis des périodes d'éclipse (entrée et sortie d'ombre)
+- Détection événementielle des périodes d'éclipse (entrée et sortie d'ombre)
 - Utilisation des TLE pour la propagation d'orbite
 - Intégration avec les API REST du simulateur de batterie
 - Données Orekit versionnées et vérifiées avant le démarrage du service
@@ -40,7 +40,13 @@ cd satellite-eclipse-calculator
 
 ## Données Orekit
 
-Depuis la racine du dépôt, le démarrage utilise le jeu versionné dans `orekit-data-master/`. Il contient notamment `tai-utc.dat` pour UTC/TAI, `finals2000A.all` pour l’orientation terrestre et `lnxp1990.430` pour les éphémérides JPL. Le chargeur utilise les formats reconnus par Orekit : il lit les données, puis calcule une transformation terrestre et la position du Soleil à une date de contrôle.
+Depuis la racine du dépôt, le démarrage utilise le jeu versionné dans `orekit-data-master/`. Il contient `tai-utc.dat` pour UTC/TAI, `finals2000A.all` pour l’orientation terrestre, `itrf-versions.conf` pour le repère des EOP et `lnxp1990.430` pour les éphémérides JPL. Le chargeur lit les formats reconnus par Orekit, vérifie la continuité des EOP quotidiennes et calcule une transformation terrestre ainsi que la position du Soleil à une date de contrôle. La configuration ITRF est obligatoire, pour ne pas dépendre d’une ancienne correspondance embarquée dans la bibliothèque.
+
+Les EOP et la configuration ITRF ont été actualisées depuis les sources officielles IERS/Orekit ; le fichier UTC/TAI a été revérifié auprès de l’USNO. Les URLs, la date de récupération et les empreintes SHA-256 sont dans [`orekit-data-manifest.json`](orekit-data-manifest.json). Le binaire JPL existant est conservé et identifié séparément ; les autres ressources historiques du répertoire ne sont pas utilisées par ce service.
+
+Le fichier IERS récupéré le 2 décembre 2026 contient des valeurs observées jusqu’au 26 novembre 2026 et des prévisions ensuite. Les champs n’ont pas tous le même horizon : les corrections de nutation s’arrêtent le **15 février 2027**, avant les prévisions UT1 et de mouvement du pôle. Pour ce snapshot, la couverture EOP autorisée est donc **1973-01-02T00:00:00Z à 2027-02-15T00:00:00Z**, bornes incluses. Les éphémérides solaires doivent aussi couvrir la fenêtre choisie.
+
+Les lignes finales contenant seulement une date et les prévisions incomplètes sont exclues de la couverture autorisée : Orekit 11 peut les charger en remplaçant les champs absents par zéro. Le service exige la présence de mouvement du pôle, UT1 et corrections de nutation, avec un historique quotidien continu. Les lignes incomplètes sont aussi retirées de l’historique des repères IERS 2003/2010, afin de ne pas influencer l’interpolation près de la dernière date valide. Les fichiers configurés doivent conserver le chemin `Earth-Orientation-Parameters/IAU-2000/finals2000A.all` du jeu fourni. Les prévisions et la réussite des tests ne valent pas validation indépendante de précision scientifique.
 
 | Propriété Spring | Variable d’environnement | Valeur par défaut |
 | --- | --- | --- |
@@ -53,11 +59,13 @@ Le chemin relatif est résolu depuis le répertoire courant. Pour lancer le JAR 
 OREKIT_DATA_PATH=/chemin/absolu/orekit-data-master java -jar target/satellite-eclipse-calculator-0.0.1-SNAPSHOT.jar
 ```
 
-La date de contrôle doit être couverte par les EOP et les éphémérides du jeu choisi. Elle permet de tester une lecture et un calcul réels au démarrage ; elle ne garantit pas la couverture de toutes les dates des requêtes ni la fraîcheur des données. Pour un jeu limité à une autre période, régler `OREKIT_DATA_VALIDATION_DATE` sur un instant de cette période.
+La date de contrôle doit être couverte par les EOP et les éphémérides du jeu choisi. Elle teste une lecture et un calcul réels au démarrage, sans prouver à elle seule la fraîcheur des fichiers. Pour un jeu limité à une autre période, régler `OREKIT_DATA_VALIDATION_DATE` sur un instant de cette période.
+
+Chaque requête vérifie ensuite sa propre fenêtre : `startDate` et `endDate` doivent rester dans les bornes EOP, bornes incluses. Un dépassement d’une nanoseconde est refusé. La position du Soleil est vérifiée aux deux extrémités ; toute absence de données d’éphémérides détectée pendant la propagation interrompt également le calcul, sans résultat partiel. Une période non couverte renvoie `400` avec un message public ; une donnée corrompue ou une erreur interne conserve une réponse `500` sans détails internes.
 
 Un dossier absent, incomplet ou des données illisibles font échouer le démarrage avec le chemin et le composant en cause dans les journaux. Les données sont chargées dans un contexte propre au service, réutilisé ensuite pour les calculs. Le démarrage utilise uniquement le répertoire configuré : le téléchargement implicite et la génération de fichiers approximatifs ont été supprimés.
 
-Pour installer un autre jeu, le préparer depuis une source de confiance telle que le [dépôt de données Orekit](https://gitlab.orekit.org/orekit/orekit-data), conserver les fichiers officiels et leurs formats, puis configurer son chemin et sa date de contrôle. Redémarrer le service après remplacement. Le jeu du dépôt sert aux tests reproductibles ; une utilisation opérationnelle demande des données adaptées à la période étudiée.
+Pour installer un autre jeu, le préparer hors du service depuis une source de confiance telle que le [dépôt de données Orekit](https://gitlab.orekit.org/orekit/orekit-data), conserver les fichiers officiels, leur configuration ITRF et leurs formats, puis configurer son chemin et sa date de contrôle. Vérifier les empreintes, actualiser le manifeste et lancer les tests avant utilisation. Redémarrer le service après remplacement. Aucune mise à jour réseau n’est faite au démarrage. Une utilisation opérationnelle demande des données régulièrement actualisées et une validation adaptée au besoin.
 
 ## Utilisation
 

@@ -1,2 +1,8 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+# Preserve the exact upstream bytes; IERS records have padded fixed-width columns.
+orekit-data-master/Earth-Orientation-Parameters/IAU-2000/finals2000A.all -text -whitespace
+orekit-data-master/tai-utc.dat -text
+orekit-data-master/itrf-versions.conf -text
+orekit-data-master/DE-430-ephemerides/lnxp1990.430 -text

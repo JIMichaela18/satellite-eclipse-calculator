@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "retrieved_at": "2026-12-01T23:45:19.194324+00:00",
+  "files": [
+    {
+      "path": "orekit-data-master/Earth-Orientation-Parameters/IAU-2000/finals2000A.all",
+      "url": "https://datacenter.iers.org/data/9/finals2000A.all",
+      "sha256": "341b52348ea8ce02ca137744a7072c60504fc27d69a2a57b02d891daaa8ccfe4",
+      "bytes": 3780492,
+      "last_modified": "Thu, 26 Nov 2026 17:38:05 GMT"
+    },
+    {
+      "path": "orekit-data-master/tai-utc.dat",
+      "url": "https://maia.usno.navy.mil/ser7/tai-utc.dat",
+      "sha256": "3524e1ae34d67e858873a89e59983bbc5bd100221da898e796c1b36036a310c3",
+      "bytes": 3321,
+      "last_modified": "Thu, 15 Oct 2026 18:32:31 GMT"
+    },
+    {
+      "path": "orekit-data-master/itrf-versions.conf",
+      "url": "https://gitlab.orekit.org/orekit/orekit-data/-/raw/2d6edc9118983d95c51303df05db16ada90b7ee2/itrf-versions.conf",
+      "sha256": "1e012e8be0ab4c2682112ff70ffa57e0e090015f06032805a2f89f9ba19f3978",
+      "bytes": 4716,
+      "upstream_commit": "2d6edc9118983d95c51303df05db16ada90b7ee2"
+    },
+    {
+      "path": "orekit-data-master/DE-430-ephemerides/lnxp1990.430",
+      "sha256": "ba8eb46bc7ac6af0b9d1dd7b3f8f5ab072ad921d01e80d1f15ce2ec4c750f036",
+      "bytes": 7459904,
+      "provenance": "Retained from repository commit 15474d51138f1f17601ba9fd2dc6adb97d34aefe; not re-downloaded."
+    }
+  ],
+  "notes": [
+    "Only UTC, IAU-2000 EOP and ITRF configuration used by this service are refreshed.",
+    "The IERS rapid-data file contains measurements and predictions; predicted values do not constitute independent scientific validation.",
+    "Orekit 11 loads date-only and partially empty rows as zero corrections. They are excluded from supported coverage by the service.",
+    "The JPL DE430 binary is retained from the existing repository and is checked at startup and for calculation endpoints."
+  ],
+  "coverage": {
+    "eop_supported_start": "1973-01-02T00:00:00Z",
+    "eop_supported_end": "2027-02-15T00:00:00Z",
+    "required_fields": [
+      "pole_x",
+      "pole_y",
+      "UT1-UTC",
+      "nutation_dx",
+      "nutation_dy"
+    ],
+    "last_observed_ut1": "2026-11-26",
+    "nutation_predictions_end": "2027-02-15",
+    "ut1_predictions_end": "2027-12-03",
+    "last_date_only_row": "2028-01-22",
+    "meaning": "Supported EOP coverage requires daily records with the fields used for eclipse geometry. Solar ephemerides are checked separately."
+  }
+}

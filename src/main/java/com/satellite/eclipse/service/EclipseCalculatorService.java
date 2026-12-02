@@ -14,6 +14,7 @@ import org.orekit.bodies.CelestialBody;
 import org.orekit.bodies.GeodeticPoint;
 import org.orekit.bodies.OneAxisEllipsoid;
 import org.orekit.data.LazyLoadedDataContext;
+import org.orekit.errors.OrekitException;
 import org.orekit.orbits.CartesianOrbit;
 import org.orekit.propagation.Propagator;
 import org.orekit.propagation.SpacecraftState;
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Service;
 import com.satellite.eclipse.model.EclipsePeriod;
 import com.satellite.eclipse.model.EclipseRequest;
 import com.satellite.eclipse.model.TleData;
+import com.satellite.eclipse.exception.InvalidEclipseRequestException;
 
 /**
  * Service pour calculer les périodes d'éclipse d'un satellite en utilisant Orekit.
@@ -59,6 +61,7 @@ public class EclipseCalculatorService {
      * @return Liste des périodes d'éclipse détectées
      */
     public List<EclipsePeriod> calculateEclipsePeriods(EclipseRequest request) {
+        dataLoader.validateCoverage(request.getStartDate(), request.getEndDate());
         logger.info("Calcul des périodes d'éclipse pour le satellite: {}", 
                 request.getTleData().getSatelliteName());
         
@@ -154,6 +157,12 @@ public class EclipseCalculatorService {
             logger.info("Calcul terminé. Nombre de périodes d'éclipse trouvées: {}", eclipsePeriods.size());
             return eclipsePeriods;
             
+        } catch (OrekitException e) {
+            if (OrekitDataLoader.isEphemerisCoverageError(e)) {
+                throw new InvalidEclipseRequestException(
+                        "Les éphémérides ne couvrent pas toute la période demandée");
+            }
+            throw e;
         } catch (Exception e) {
             logger.error("Erreur lors du calcul des périodes d'éclipse", e);
             throw new RuntimeException("Erreur lors du calcul des périodes d'éclipse", e);

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.satellite.eclipse.model.EclipsePeriod;
 import com.satellite.eclipse.model.EclipseRequest;
 import com.satellite.eclipse.service.EclipseCalculatorService;
+import com.satellite.eclipse.exception.InvalidEclipseRequestException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +47,8 @@ public class EclipseCalculatorController {
         try {
             List<EclipsePeriod> eclipsePeriods = eclipseCalculatorService.calculateEclipsePeriods(request);
             return ResponseEntity.ok(eclipsePeriods);
+        } catch (InvalidEclipseRequestException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             String requestId = UUID.randomUUID().toString();
             log.error("Erreur lors du calcul des périodes d'éclipse [requestId={}]", requestId, e);
