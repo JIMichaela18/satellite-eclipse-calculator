@@ -13,7 +13,7 @@ A Java 17 and Spring Boot service that computes when a satellite enters and leav
 You need Java 17. The Maven wrapper is included; its first run may download Maven and dependencies. From the repository root:
 
 ```bash
-git clone --branch validation/scientific-benchmarks https://github.com/MdialloC19/satellite-eclipse-calculator.git
+git clone https://github.com/MdialloC19/satellite-eclipse-calculator.git
 cd satellite-eclipse-calculator
 ./mvnw -B -ntp verify
 ./mvnw spring-boot:run

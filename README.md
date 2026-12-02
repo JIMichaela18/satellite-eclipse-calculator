@@ -13,7 +13,7 @@ Ce service Java 17 et Spring Boot calcule les périodes pendant lesquelles un sa
 Java 17 est nécessaire. Le wrapper Maven est inclus ; sa première exécution peut télécharger Maven et ses dépendances. Depuis la racine du dépôt :
 
 ```bash
-git clone --branch validation/scientific-benchmarks https://github.com/MdialloC19/satellite-eclipse-calculator.git
+git clone https://github.com/MdialloC19/satellite-eclipse-calculator.git
 cd satellite-eclipse-calculator
 ./mvnw -B -ntp verify
 ./mvnw spring-boot:run

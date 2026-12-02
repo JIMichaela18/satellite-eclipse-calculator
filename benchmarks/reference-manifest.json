@@ -16,7 +16,7 @@
     "format_and_checksum_verified": true,
     "archive_total_pairs": 2102
   },
-  "candidate_igs": {
+  "pilot_igs": {
     "date_utc": "2003-09-22",
     "gps_week": 1237,
     "gps_day": 1,
@@ -30,7 +30,6 @@
     "frame_header": "IGS00",
     "cadence_seconds": 900,
     "G14_position_records": 96,
-    "local_cached_path": "/private/tmp/igs12371.sp3.Z",
     "note": "Initial IGS SP3 pilot positions acquired; orbital comparisons are reported in measured_precision; eclipse timing remains unmeasured",
     "plaintext_fixture_path": "benchmarks/fixtures/igs12371.sp3",
     "plaintext_sha256": "51a3407faa0d2eab1ad0efa25206d9ad28c3307f8f85d736ca50c4f31901f03d"

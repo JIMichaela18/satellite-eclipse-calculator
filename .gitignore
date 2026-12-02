@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Python benchmark tooling ###
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+### macOS ###
+.DS_Store

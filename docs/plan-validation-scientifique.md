@@ -1,6 +1,6 @@
 # Plan de validation scientifique des éclipses
 
-**Version initiale : 2 décembre 2026.** Branche `validation/scientific-benchmarks`, créée depuis le commit de fusion de la PR #3 (`dd4860c`). Ce texte préenregistre les comparaisons avant de mesurer les écarts. Les 101 tests logiciels et la CI de la PR ne sont pas une mesure de précision physique.
+**Version initiale : 2 décembre 2026.** Ce protocole a été défini avant les comparaisons présentées ci-dessous. Les tests logiciels et la CI vérifient le fonctionnement du projet ; les mesures physiques sont rapportées séparément.
 
 ## Question et périmètre
 
@@ -8,7 +8,7 @@ Le service calcule les intervalles d'**ombre totale** de la Terre à partir d'un
 
 Les sorties à comparer sont `entryTime`, `exitTime` et `durationMinutes`. Une frontière égale au début ou à la fin de la fenêtre est une **borne tronquée**, pas l'instant physique d'entrée ou de sortie ; on l'exclut des statistiques d'instants physiques et on la compte séparément. La version actuelle ne calcule pas la pénombre.
 
-## Sources et cas figé initial
+## Sources et cas figés
 
 | Rôle | Source | État au 2 décembre |
 |---|---|---|
@@ -23,11 +23,15 @@ Le [manifeste](../benchmarks/reference-manifest.json) contient la provenance et 
 
 ### Phase 0 — Intégrité et synchronisation
 
+**État : partiellement validé.** Les TLE, SP3, identités PRN/NORAD, repères IGS00/ITRF2000 et époques GPS/UTC sont contrôlés et documentés. Les noyaux et conversions SPICE restent à figer.
+
 Figer versions d'Orekit, SPICE, scripts et noyaux ; conserver URL, taille, SHA-256, date d'acquisition, époque du TLE et identifiants NORAD/PRN. Vérifier les sommes de contrôle, le même satellite, la couverture EOP et solaire, les unités, les repères TEME/terrestre/inertiel, et UTC contre GPS/ET. Comparer les temps sous forme d'instants, avec secondes intercalaires explicites. Un décalage d'une heure ou d'une seconde entière invalide l'essai. Ne calculer aucune statistique si les correspondances ou les conversions ne sont pas prouvées.
 
 ### Phase 1 — Vérification orbitale à TLE identique
 
-Pour chaque TLE retenu, calculer position et vitesse à l'époque puis à `−12, −6, 0, +6, +12` heures avec Orekit et une implémentation SGP4 indépendante (SPICE SPK 10 ou vecteurs CelesTrak). Comparer en TEME après conversion de repère documentée. Rapporter l'écart de norme `||r_Orekit − r_ref||` en mètres et `||v_Orekit − v_ref||` en m/s, à chaque décalage ; tracer l'écart orbital en fonction du temps depuis l'époque du TLE. Toute divergence doit être examinée avant d'interpréter les éclipses. Aucun seuil d'« exactitude réelle » n'est déduit de cet accord entre propagateurs qui utilisent tous deux SGP4.
+**État : validé pour les 15 TLE et les 75 états TEME prévus.** Le [résumé](../benchmarks/results/sgp4-orekit-summary.json) et le [CSV](../benchmarks/results/sgp4-orekit-comparison.csv) conservent les mesures.
+
+Pour chaque TLE retenu, calculer position et vitesse à l'époque puis à `−12, −6, 0, +6, +12` heures avec Orekit et une implémentation distincte, ici `python-sgp4` fondée sur le code Vallado. Comparer directement les états TEME aux mêmes instants et dans les mêmes unités. Rapporter l'écart de norme `||r_Orekit − r_ref||` en mètres et `||v_Orekit − v_ref||` en m/s, à chaque décalage ; tracer l'écart orbital en fonction du temps depuis l'époque du TLE. Toute divergence doit être examinée avant d'interpréter les éclipses. Aucun seuil d'« exactitude réelle » n'est déduit de cet accord entre propagateurs qui utilisent tous deux SGP4/SDP4.
 
 **Résultat de la comparaison des implémentations — 2 décembre 2026.** Les 15 TLE figés (3 satellites × 5 jours) ont été propagés avec [python-sgp4 2.27](https://github.com/brandon-rhodes/python-sgp4), qui exécute le code C++ de Vallado, et avec Orekit 11.3.3. Pour ces orbites GPS de période voisine de 12 h, la bibliothèque Python sélectionne sa branche profonde `SDP4` (`method=d`) en mode amélioré ; les constantes WGS72 sont demandées explicitement. Les deux sorties sont comparées **dans TEME**, aux mêmes minutes depuis l'époque UTC de chaque TLE : `−720`, `−360`, `0`, `+360` et `+720`. Aucune transformation terrestre ou interpolation SP3 n'intervient dans cette comparaison.
 
@@ -44,6 +48,8 @@ Les [75 vecteurs de référence](../benchmarks/results/sgp4-teme-reference.csv),
 Pour régénérer les vecteurs avec la version épinglée, créer un environnement Python isolé, installer `sgp4==2.27`, puis lancer `python benchmarks/generate_sgp4_reference.py`. Ensuite : `./mvnw -B -ntp -Dtest=Sgp4ImplementationBenchmarkTest test` et `python3 benchmarks/summarize_sgp4_comparison.py`. Le script vérifie la version et les empreintes des données. Cet accord très serré prouve que les deux **implémentations d'une même théorie** donnent presque les mêmes vecteurs pour ces 75 états. Il ne valide pas la trajectoire réelle ni les horaires d'éclipse ; les écarts avec IGS ci-dessous restent de l'ordre du kilomètre.
 
 ### Résultat pilote de la phase 1 — 22 septembre 2003
+
+**État : validé pour la comparaison des positions à 96 époques SP3 natives.** Les horaires d'éclipse restent hors de ce résultat.
 
 Une première comparaison des positions est exécutée **sans SPICE ni noyau de temps SPICE**, avec le TLE figé et les 96 positions PRN 14 du SP3 IGS final. Le parseur SP3 d'Orekit lit le temps GPS ; le TLE est lu en UTC avec les données temporelles Orekit déjà versionnées. L'en-tête `IGS00` est interprété dans ITRF2000 pour cette comparaison kilométrique. Les positions TLE sont transformées dans ce repère aux 96 époques SP3 natives.
 
@@ -67,6 +73,8 @@ La courbe cumulative suivante montre la répartition des 96 écarts de position.
 ![Répartition cumulative des 96 écarts de position TLE–IGS](../benchmarks/results/orbit-igs12371-cdf.svg) Reproduction : `./mvnw -o -B -ntp -Dtest=Sp3OrbitBenchmarkTest test`, puis copier `target/benchmark-orbit-igs12371.csv` dans `benchmarks/results/orbit-igs12371.csv` et exécuter `python3 benchmarks/plot_orbit_pilot.py`. Ce résultat porte sur **un satellite et un jour** ; il mesure un écart orbital et ne donne aucun écart d'heure d'éclipse.
 
 ### Étape orbitale étendue — 22 au 26 septembre 2003
+
+**État : validé pour les 1 440 comparaisons de positions de la cohorte figée.** L'interpolation entre époques SP3 reste à valider.
 
 La [chronologie officielle de l'IGS](https://www.acc.igs.org/igs-frames.html) place la semaine GPS 1237 dans l'intervalle IGS00 (semaines 1143–1252), **aligné sur ITRF2000**. Cette source justifie l'approximation IGS00 → ITRF2000 au niveau des écarts kilométriques mesurés ici ; elle ne prouve pas une identité des coordonnées au centimètre ni l'incertitude des orbites SP3. Le [rapport technique IGS 2001–2002](https://files.igs.org/pub/resource/technical_reports/2001-2002_techreport.pdf#page=41) donne des résidus millimétriques pour les stations du repère, sans constituer une borne d'erreur pour chaque position satellitaire.
 
@@ -99,6 +107,8 @@ Pour régénérer les TLE choisis, télécharger les trois archives à l'URL et 
 
 ### Phase 2 — Vérification géométrique à trajectoire identique
 
+**État : à faire.** La référence SPICE et les instants d'entrée/sortie indépendants ne sont pas encore calculés.
+
 Le schéma ci-dessous montre l’entrée et la sortie de l’ombre totale. Il explique la géométrie à tester ; il ne représente aucune mesure d’horaire déjà obtenue.
 
 ![Schéma Terre–Soleil–satellite montrant ombre totale, pénombre et frontières d’éclipse](../benchmarks/figures/eclipses-schema.svg)
@@ -109,11 +119,15 @@ Exporter la trajectoire Orekit en états datés puis construire une éphémérid
 
 ### Phase 3 — Comparaison indépendante à l'orbite IGS
 
+**État : partiellement validé.** Les écarts de position TLE–IGS aux époques natives sont mesurés ; l'interpolation SP3 et la comparaison des événements restent à faire.
+
 Comparer le TLE au SP3 du même satellite d'abord **aux époques natives de 15 minutes**, sans interpolation, et relever l'écart spatial. Interpoler ensuite l'orbite SP3 pour trouver les événements entre échantillons ; mesurer l'erreur d'interpolation par retrait d'un point sur deux et prédiction des points retirés. Répéter avec deux ordres d'interpolation et conserver l'écart entre méthodes comme incertitude numérique. Rechercher les éclipses sur l'orbite SP3 par SPICE, puis comparer aux sorties du service. L'écart contient notamment l'erreur de prévision du TLE : le rapport ne l'appellera pas « erreur du détecteur ».
 
-Le premier TLE de septembre 2003 est un **cas d'amorçage**, sans événement garanti. Après vérification d'accès aux SP3 et de l'identité des satellites, figer avant les calculs une cohorte d'au moins **3 satellites GPS**, **5 journées distinctes** et **30 événements complets**. Si la cohorte contient moins de 30 événements, étendre les dates selon une règle écrite avant de regarder les écarts. Utiliser le TLE valide le plus proche de chaque journée, avec les deux frontières dans la politique de ±14 jours de l'API ; enregistrer l'âge réel du TLE. Les jours sans éclipses restent dans le dénominateur de détection. Inclure au moins une fenêtre sans événement, une avec plusieurs événements et des fenêtres tronquées ; distinguer ces tests de comportement des statistiques physiques.
+La cohorte **orbitale** de 3 satellites GPS et 5 journées est désormais figée. Elle ne garantit pas encore **30 événements complets** pour la mesure des horaires. Avant d'examiner ces écarts, compter les événements complets et, si nécessaire, étendre les dates selon une règle écrite et figée. Utiliser le TLE valide le plus proche de midi UTC pour chaque journée ; enregistrer l'âge réel du TLE et garder les deux frontières dans la politique de ±14 jours de l'API. Les jours sans éclipses restent dans le dénominateur de détection. Inclure au moins une fenêtre sans événement, une avec plusieurs événements et des fenêtres tronquées ; distinguer ces tests de comportement des statistiques physiques.
 
 ### Phase 4 — Statistiques, courbes et décision
+
+**État : partiellement validé.** Les statistiques orbitales et leurs figures sont publiées ; les statistiques d'événements et la décision sur la précision temporelle restent à faire.
 
 Apparier les événements dans l'ordre chronologique et dans une fenêtre maximale de **30 minutes** ; au-delà, compter séparément faux positifs et événements manqués. Pour chaque frontière non tronquée, définir `Δt = t_service − t_référence` en secondes et publier **effectif N, biais signé, MAE, RMSE, médiane de |Δt|, P95 de |Δt| et maximum de |Δt|**. Pour les durées, publier l'écart absolu en secondes et relatif en %, en excluant les durées de référence nulles. Pour l'orbite, publier les mêmes résumés sur `||Δr||` aux époques SP3 natives et la distribution selon l'âge du TLE. Pour la détection, publier TP/FP/FN, précision et rappel, avec un cas « sans événement » explicite. Calculer des intervalles de confiance bootstrap à 95 % par **journée**, pas par événement corrélé.
 
@@ -123,12 +137,12 @@ Produire les figures avec données tabulaires exportées en CSV : **(1)** chrono
 
 ## Planning de travail proposé
 
-| Dates 2026 | Travail | Effort | Livrable vérifiable |
-|---|---|---:|---|
-| 2–3 décembre | Figement du protocole, fixture TLE, accès IGS et correspondance PRN | 2 h | Manifeste, checksums, SP3 vérifié ou blocage documenté |
-| 4–5 décembre | Comparateur d'orbites et conversions de repères/temps | 3 h | CSV d'écarts position/vitesse, contrôle d'unités |
-| 7–8 décembre | Référence SPICE `FULL`, convergence numérique et cas tronqués | 3 h | Instants de référence et diagnostic de phase 2 |
-| 9–10 décembre | Comparaison SP3/TLE et cohorte multi-satellites | 3 h | Résultats bruts et appariement vérifiable |
-| 11–12 décembre | Statistiques, six courbes, revue des cas extrêmes | 5 h | Rapport chiffré, figures, limites et décision |
+| Dates 2026 prévues | Travail | Effort prévu | Livrable vérifiable | État au 2 décembre |
+|---|---|---:|---|---|
+| 2–3 décembre | Figement du protocole, fixture TLE, accès IGS et correspondance PRN | 2 h | Manifeste, checksums, SP3 vérifié ou blocage documenté | **Validé** : [sources figées](../benchmarks/orbit-cohort-sources.json) et [protocole](#protocole-préenregistré). |
+| 4–5 décembre | Comparateur d'orbites et conversions de repères/temps | 3 h | CSV d'écarts position/vitesse, contrôle d'unités | **Validé** : [comparaison TEME](../benchmarks/results/sgp4-orekit-summary.json) et [contrôles GPS/UTC](../benchmarks/results/orbit-cohort-summary.json). |
+| 7–8 décembre | Référence SPICE `FULL`, convergence numérique et cas tronqués | 3 h | Instants de référence et diagnostic de phase 2 | **À faire**. |
+| 9–10 décembre | Comparaison SP3/TLE et cohorte multi-satellites | 3 h | Résultats bruts et appariement vérifiable | **Validé pour les positions** : [1 440 écarts](../benchmarks/results/orbit-cohort.csv). Appariement des éclipses à faire. |
+| 11–12 décembre | Statistiques, six courbes, revue des cas extrêmes | 5 h | Rapport chiffré, figures, limites et décision | **Validé pour l'orbite** : [résumé](../benchmarks/results/orbit-cohort-summary.json) et figures. Statistiques temporelles et décision à faire. |
 
 **Total prévu initialement : 16 heures** sur deux semaines. La comparaison des implémentations SGP4/SDP4 et la comparaison orbitale SP3 sur trois satellites et cinq journées, avec contrôle du temps GPS/UTC et justification du repère IGS00, sont réalisées dès le 2 décembre. Restent l'interpolation SP3, la référence SPICE et les mesures d'horaires d'éclipse. Si une source future manque, publier les phases déjà exécutées avec leur portée et reporter les chiffres correspondants sans les fabriquer.
