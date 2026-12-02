@@ -24,3 +24,4 @@ jobs:
             sleep 5
           done
       - run: ./mvnw -B -ntp verify
+      - run: python3 benchmarks/check_benchmark_artifacts.py
