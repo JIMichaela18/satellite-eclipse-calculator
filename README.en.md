@@ -112,7 +112,11 @@ The validation date is a startup probe and must be covered by the selected datas
 
 ## Scientific validation
 
-The software test suite covers HTTP errors, TLE and date validation, data coverage, complete and clipped eclipses, and startup failures. The validation branch also contains an initial **orbital** comparison against an independent [IGS final SP3 orbit](https://garner.ucsd.edu/pub/products/1237/igs12371.sp3.Z): 96 GPS BIIR-06 positions on 22 September 2003. The TLE-derived positions differ from the SP3 positions by **3.44 km at the median**, **7.65 km at the 95th percentile**, and **7.83 km at the maximum**. This is one satellite on one day, with the SP3 `IGS00` frame interpreted as ITRF2000; confirm the frame transformation before claiming metre-level accuracy. These figures are **position differences, not eclipse timing errors**.
+The software test suite covers HTTP errors, TLE and date validation, data coverage, complete and clipped eclipses, and startup failures. The **orbital** benchmark now covers **3 GPS satellites over 5 days** (22–26 September 2003): **1,440 positions** compared with IGS final SP3 orbits. The TLE–IGS differences have a **4.16 km median**, **9.20 km P95**, and **11.05 km maximum**. SP3 GPS timestamps are converted to UTC (13-second offset in 2003); the IGS00 frame was [aligned to ITRF2000 in this period](https://www.acc.igs.org/igs-frames.html). These are **position differences, not eclipse timing errors**. Centimetre-level frame agreement has not been evaluated.
+
+![Daily median orbital position differences for three GPS satellites](benchmarks/results/orbit-cohort.svg)
+
+The [cohort CSV](benchmarks/results/orbit-cohort.csv), [per-satellite and per-day summary](benchmarks/results/orbit-cohort-summary.json), and [source manifest](benchmarks/orbit-cohort-sources.json) document all 15 cases. The original G14 case on 22 September remains illustrated below: **3.44 km median**, **7.65 km P95**, and **7.83 km maximum** across 96 positions.
 
 ![Measured TLE–IGS position difference over time](benchmarks/results/orbit-igs12371.svg)
 
@@ -120,14 +124,16 @@ The second curve shows how the 96 differences are distributed. A value of 95% at
 
 ![Cumulative distribution of measured position differences](benchmarks/results/orbit-igs12371-cdf.svg)
 
-The [scientific validation plan](docs/plan-validation-scientifique.md) specifies how to compare the same trajectory with NASA/JPL SPICE, then compare eclipse boundaries against precise orbits. **Independent entry/exit timing errors have not yet been measured.** The [reference manifest](benchmarks/reference-manifest.json), [CSV](benchmarks/results/orbit-igs12371.csv), and [summary](benchmarks/results/orbit-igs12371-summary.json) pin the pilot inputs and results.
+The [scientific validation plan](docs/plan-validation-scientifique.md) specifies how to compare the same trajectory with NASA/JPL SPICE, then compare eclipse boundaries against precise orbits. **Independent entry/exit timing errors have not yet been measured.** The [reference manifest](benchmarks/reference-manifest.json), [pilot CSV](benchmarks/results/orbit-igs12371.csv), and its [summary](benchmarks/results/orbit-igs12371-summary.json) retain the first case.
 
-Reproduce the orbital pilot and both figures from the repository root:
+Reproduce the orbital pilot and cohort from the repository root:
 
 ```bash
 ./mvnw -B -ntp -Dtest=Sp3OrbitBenchmarkTest test
 cp target/benchmark-orbit-igs12371.csv benchmarks/results/orbit-igs12371.csv
 python3 benchmarks/plot_orbit_pilot.py
+./mvnw -B -ntp -Dtest=Sp3OrbitCohortBenchmarkTest test
+python3 benchmarks/summarize_orbit_cohort.py
 ```
 
 ## Integration and project status

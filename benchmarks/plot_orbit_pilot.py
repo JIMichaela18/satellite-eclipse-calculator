@@ -27,7 +27,8 @@ summary = {
     "samples": len(rows),
     "cadence_seconds": 900,
     "tle_epoch_utc": "2003-09-22T12:36:19.352736Z",
-    "reference_frame_assumption": "SP3 IGS00 interpreted as ITRF2000; confirm transformation before claiming metre-level accuracy",
+    "reference_frame_assumption": "IGS00 aligned to ITRF2000 for GPS week 1237; interpreted using Orekit ITRF2000 for kilometre-scale comparison; centimetre-level mapping not assessed",
+    "reference_frame_source": "https://www.acc.igs.org/igs-frames.html",
     "time_scales": "SP3 GPS time parsed by Orekit; TLE uses UTC from pinned Orekit data",
     "source_sha256": {
         "sp3_plaintext": hashlib.sha256((ROOT / "benchmarks/fixtures/igs12371.sp3").read_bytes()).hexdigest(),

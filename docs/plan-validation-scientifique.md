@@ -13,11 +13,11 @@ Les sorties à comparer sont `entryTime`, `exitTime` et `durationMinutes`. Une f
 | Rôle | Source | État au 2 décembre |
 |---|---|---|
 | TLE historique | [Archive CelesTrak GPS BIIR-06](https://celestrak.org/norad/archives/legacy/gps2r-06.zip) | Archive de 68 267 octets récupérée ; SHA-256 `fdb39062c1772be63cd8890c11c6c5db5f9197b56e6b2a2c68dd5770662bc51`. Un TLE valide de l'objet NORAD 26605, époque `2003-09-22T12:36:19.352736Z`, est figé dans `benchmarks/fixtures/`. Les 2 102 paires de l'archive satisfont les sommes de contrôle TLE. |
-| Orbite précise | [Produits finaux IGS](https://igs.org/products/) et [accès aux archives](https://connect.igs.org/products-access/) | Le fichier `igs12371.sp3.Z` a été récupéré en HTTPS sur le [miroir Scripps](https://garner.ucsd.edu/pub/products/1237/igs12371.sp3.Z) : 73 349 octets, SHA-256 `b942edf371a91ad9f85b0104c895ad9b2eaf4230a08aa9e14f379b5bb559fc84`. En-tête SP3a/IGS00 du 22 septembre 2003, cadence de 900 s, 96 positions pour le satellite `14`. La [correspondance CelesTrak PRN 14 ↔ NORAD 26605](https://celestrak.org/publications/AAS/07-127/AAS-07-127.pdf) est établie. Aucune erreur orbitale ou d’éclipse n’est encore calculée. |
+| Orbite précise | [Produits finaux IGS](https://igs.org/products/) et [accès aux archives](https://connect.igs.org/products-access/) | Cinq fichiers SP3a/IGS00 du 22 au 26 septembre 2003 ont été récupérés sur le [miroir Scripps](https://garner.ucsd.edu/pub/products/1237/). Chaque fichier a une cadence de 900 s et 96 positions pour chacun des PRN 14, 16 et 28. Les URL et empreintes des dix fichiers compressés et décompressés figurent dans le [manifeste de cohorte](../benchmarks/orbit-cohort-sources.json). Les écarts orbitaux sont mesurés ci-dessous ; les horaires d'éclipse ne le sont pas. |
 | Recherche indépendante d'éclipses | [NASA/JPL SPICE, Geometry Finder](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/gf.html) | `GFOCLT`, observateur = satellite, corps occultant = Terre, corps occulté = Soleil, mode `FULL` pour l'ombre totale. Les noyaux de trajectoire, de corps, de temps et de repères restent à figer. |
 | Conversion TLE vers SPICE | [NASA/JPL MKSPK](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/ug/mkspk.html) | Le type SPK 10 accepte des TLE ; conversion à tester sur la même époque et le même identifiant. |
 
-Le [manifeste](../benchmarks/reference-manifest.json) contient la provenance et laisse la précision mesurée à `null`. Les données Orekit présentes dans le dépôt sont des **entrées du modèle** et ne sont pas une référence indépendante de résultat. Les catalogues d'éclipses solaires vus depuis le sol ne répondent pas à la question de l'ombre terrestre vue depuis un satellite.
+Le [manifeste](../benchmarks/reference-manifest.json) contient la provenance et laisse la précision **des horaires d'éclipse** à `null`. Les données Orekit présentes dans le dépôt sont des **entrées du modèle** et ne sont pas une référence indépendante de résultat. Les catalogues d'éclipses solaires vus depuis le sol ne répondent pas à la question de l'ombre terrestre vue depuis un satellite.
 
 ## Protocole préenregistré
 
@@ -31,7 +31,7 @@ Pour chaque TLE retenu, calculer position et vitesse à l'époque puis à `−12
 
 ### Résultat pilote de la phase 1 — 22 septembre 2003
 
-Une première comparaison des positions est exécutée **sans SPICE ni noyau de temps SPICE**, avec le TLE figé et les 96 positions PRN 14 du SP3 IGS final. Le parseur SP3 d'Orekit lit le temps GPS ; le TLE est lu en UTC avec les données temporelles Orekit déjà versionnées. L'en-tête `IGS00` est interprété ici comme ITRF2000 : ce rapprochement doit être vérifié avant de prétendre à une exactitude métrique. Les positions TLE sont transformées dans ce repère aux 96 époques SP3 natives.
+Une première comparaison des positions est exécutée **sans SPICE ni noyau de temps SPICE**, avec le TLE figé et les 96 positions PRN 14 du SP3 IGS final. Le parseur SP3 d'Orekit lit le temps GPS ; le TLE est lu en UTC avec les données temporelles Orekit déjà versionnées. L'en-tête `IGS00` est interprété dans ITRF2000 pour cette comparaison kilométrique. Les positions TLE sont transformées dans ce repère aux 96 époques SP3 natives.
 
 | Mesure de `||r_TLE − r_IGS||` | Résultat pilote |
 |---|---:|
@@ -51,6 +51,37 @@ Les [96 écarts CSV](../benchmarks/results/orbit-igs12371.csv), le [résumé ave
 La courbe cumulative suivante montre la répartition des 96 écarts de position. Elle ne représente toujours pas des erreurs d’horaires d’éclipse.
 
 ![Répartition cumulative des 96 écarts de position TLE–IGS](../benchmarks/results/orbit-igs12371-cdf.svg) Reproduction : `./mvnw -o -B -ntp -Dtest=Sp3OrbitBenchmarkTest test`, puis copier `target/benchmark-orbit-igs12371.csv` dans `benchmarks/results/orbit-igs12371.csv` et exécuter `python3 benchmarks/plot_orbit_pilot.py`. Ce résultat porte sur **un satellite et un jour** ; il mesure un écart orbital et ne donne aucun écart d'heure d'éclipse.
+
+### Étape orbitale étendue — 22 au 26 septembre 2003
+
+La [chronologie officielle de l'IGS](https://www.acc.igs.org/igs-frames.html) place la semaine GPS 1237 dans l'intervalle IGS00 (semaines 1143–1252), **aligné sur ITRF2000**. Cette source justifie l'approximation IGS00 → ITRF2000 au niveau des écarts kilométriques mesurés ici ; elle ne prouve pas une identité des coordonnées au centimètre ni l'incertitude des orbites SP3. Le [rapport technique IGS 2001–2002](https://files.igs.org/pub/resource/technical_reports/2001-2002_techreport.pdf#page=41) donne des résidus millimétriques pour les stations du repère, sans constituer une borne d'erreur pour chaque position satellitaire.
+
+Le [fichier de métadonnées IGS](https://files.igs.org/pub/station/general/igs_satellite_metadata.snx) fournit les identités datées : G14 = SVN G041 = NORAD 26605, G16 = G056 = 27663, G28 = G044 = 26407 pour septembre 2003. Le fichier reçu a une empreinte conservée dans le manifeste. Pour chaque satellite et chaque journée GPS, le TLE valide le plus proche de **12:00 UTC** est choisi sans regarder l'écart de position ; l'archive TLE, sa somme de contrôle et les 15 paires choisies sont figées. Il existe une lacune de l'archive G16 autour du 23 septembre : le TLE choisi pour cette journée a une époque le 24 septembre à 17:35 UTC, soit 29,6 h après le midi de sélection. Les âges réels signés sont enregistrés pour chaque comparaison.
+
+Le parseur lit les époques SP3 en GPS. En septembre 2003, **GPS − UTC = 13 s** : le premier échantillon de la journée GPS du 22 septembre correspond à `2003-09-21T23:59:47Z`. Le test compare ces instants, contrôle les quinze premières époques SP3, et vérifie qu'un décalage erroné de 13 s déplacerait la position propagée de plus de 30 km. Les 1 440 écarts sont calculés aux époques SP3 natives, sans interpolation.
+
+| Écart `||r_TLE − r_IGS||` | 3 satellites × 5 jours |
+|---|---:|
+| Échantillons | 1 440 (15 cas × 96) |
+| Minimum | 0,133 km |
+| Moyenne | 4,741 km |
+| Médiane | 4,162 km |
+| RMSE | 5,376 km |
+| P95 (rang supérieur) | 9,204 km |
+| Maximum | 11,050 km |
+
+La figure représente la médiane des **96 positions** par couple satellite/jour ; les points d'une même journée sont corrélés et ne constituent pas 96 expériences indépendantes. Les mesures détaillées, les résultats par satellite et par journée, et l'âge des TLE sont dans le [CSV](../benchmarks/results/orbit-cohort.csv) et le [résumé JSON](../benchmarks/results/orbit-cohort-summary.json).
+
+![Médiane quotidienne des écarts de position pour GPS G14, G16 et G28](../benchmarks/results/orbit-cohort.svg)
+
+Reproduction depuis la racine du dépôt :
+
+```bash
+./mvnw -B -ntp -Dtest=Sp3OrbitCohortBenchmarkTest test
+python3 benchmarks/summarize_orbit_cohort.py
+```
+
+Pour régénérer les TLE choisis, télécharger les trois archives à l'URL et à l'empreinte du [manifeste](../benchmarks/orbit-cohort-sources.json) dans un même dossier, puis lancer `python3 benchmarks/select_orbit_cohort.py --archive-dir <dossier>`. Cette étape valide les sommes de contrôle TLE avant la sélection. **Aucune erreur d'entrée ou de sortie d'éclipse n'est déduite de ces écarts orbitaux.** La comparaison Orekit contre SGP4 indépendant de la phase 1 et les recherches SPICE des phases suivantes restent à faire.
 
 ### Phase 2 — Vérification géométrique à trajectoire identique
 
@@ -74,7 +105,7 @@ Apparier les événements dans l'ordre chronologique et dans une fenêtre maxima
 
 Produire les figures avec données tabulaires exportées en CSV : **(1)** chronologie des intervalles service/référence ; **(2)** nuage `t_service` contre `t_référence` avec diagonale ; **(3)** erreur d'entrée et de sortie par événement ; **(4)** courbe de distribution cumulée de `|Δt|` ; **(5)** écart orbital et écart d'éclipse selon l'âge du TLE ; **(6)** erreur d'interpolation SP3 selon le pas. Chaque figure indique unités, source, effectif, fenêtre, version de code et conventions. Conserver les cas extrêmes individuels pour diagnostic.
 
-**Décision à prendre après mesures :** la phase 2 a les seuils de cohérence ci-dessus ; pour la phase 3, publier les écarts observés et leur incertitude avant de proposer une tolérance d'usage. Un seuil universel de précision orbitale pour un TLE serait injustifié sans mission, âge des éléments et besoin opérationnel définis. Aucune valeur de biais, de RMSE ou de P95 n'est encore disponible.
+**Décision à prendre après mesures :** la phase 2 a les seuils de cohérence ci-dessus ; pour la phase 3, publier les écarts d'horaires observés et leur incertitude avant de proposer une tolérance d'usage. Un seuil universel de précision orbitale pour un TLE serait injustifié sans mission, âge des éléments et besoin opérationnel définis. Les RMSE et P95 orbitaux figurent ci-dessus ; aucune valeur de biais, de RMSE ou de P95 **des horaires d'éclipse** n'est encore disponible.
 
 ## Planning de travail proposé
 
@@ -86,4 +117,4 @@ Produire les figures avec données tabulaires exportées en CSV : **(1)** chrono
 | 9–10 décembre | Comparaison SP3/TLE et cohorte multi-satellites | 3 h | Résultats bruts et appariement vérifiable |
 | 11–12 décembre | Statistiques, six courbes, revue des cas extrêmes | 5 h | Rapport chiffré, figures, limites et décision |
 
-**Total : 16 heures** sur deux semaines. Le premier SP3 précis est acquis ; la phase 3 exige encore la conversion des repères et du temps, les autres journées et la cohorte multi-satellites. Si une source future manque, publier les phases déjà exécutées avec leur portée et reporter les chiffres correspondants sans les fabriquer.
+**Total prévu initialement : 16 heures** sur deux semaines. La comparaison orbitale SP3 sur trois satellites et cinq journées, avec contrôle du temps GPS/UTC et justification du repère IGS00, est réalisée dès le 2 décembre. Restent la comparaison SGP4 indépendante, l'interpolation SP3, la référence SPICE et les mesures d'horaires d'éclipse. Si une source future manque, publier les phases déjà exécutées avec leur portée et reporter les chiffres correspondants sans les fabriquer.

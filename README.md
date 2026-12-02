@@ -112,7 +112,11 @@ La date de validation est un contrôle au démarrage et doit être couverte par 
 
 ## Validation scientifique
 
-La suite logicielle couvre les erreurs HTTP, la validation des TLE et des dates, la couverture des données, les éclipses complètes ou tronquées et les échecs au démarrage. La branche de validation contient aussi une première comparaison **orbitale** avec une [orbite finale IGS au format SP3](https://garner.ucsd.edu/pub/products/1237/igs12371.sp3.Z) : 96 positions du satellite GPS BIIR-06 le 22 septembre 2003. Les positions propagées depuis le TLE diffèrent des positions SP3 de **3,44 km en médiane**, **7,65 km au 95e percentile** et **7,83 km au maximum**. L’essai porte sur un satellite et un jour, avec le repère SP3 `IGS00` interprété comme ITRF2000 ; cette transformation doit être vérifiée avant de revendiquer une précision métrique. Ces chiffres sont des **écarts de position, pas des erreurs d’horaires d’éclipse**.
+La suite logicielle couvre les erreurs HTTP, la validation des TLE et des dates, la couverture des données, les éclipses complètes ou tronquées et les échecs au démarrage. Une comparaison **orbitale** porte désormais sur **3 satellites GPS et 5 journées** (22–26 septembre 2003), soit **1 440 positions** face aux orbites finales IGS en SP3. Les écarts TLE–IGS ont une **médiane de 4,16 km**, un **P95 de 9,20 km** et un **maximum de 11,05 km**. Le temps GPS des SP3 est converti en UTC (décalage de 13 s en 2003) ; le repère IGS00 est [aligné sur ITRF2000 pour cette période](https://www.acc.igs.org/igs-frames.html). Ces chiffres sont des **écarts de position, pas des erreurs d’horaires d’éclipse**. La correspondance exacte des repères au centimètre n'a pas été évaluée.
+
+![Médiane quotidienne des écarts orbitaux de trois satellites GPS](benchmarks/results/orbit-cohort.svg)
+
+Le [CSV de cohorte](benchmarks/results/orbit-cohort.csv), son [résumé par satellite et journée](benchmarks/results/orbit-cohort-summary.json) et le [manifeste des sources](benchmarks/orbit-cohort-sources.json) permettent d'examiner les 15 cas. Le premier cas G14 du 22 septembre reste illustré ci-dessous : **3,44 km en médiane**, **7,65 km au P95** et **7,83 km au maximum** sur 96 positions.
 
 ![Écart de position TLE–IGS mesuré au fil du temps](benchmarks/results/orbit-igs12371.svg)
 
@@ -120,14 +124,16 @@ La deuxième courbe montre la répartition des 96 écarts. Une proportion de 95 
 
 ![Répartition cumulative des écarts de position mesurés](benchmarks/results/orbit-igs12371-cdf.svg)
 
-Le [plan de validation scientifique](docs/plan-validation-scientifique.md) prévoit une comparaison à trajectoire identique avec NASA/JPL SPICE, puis la comparaison des bornes d’éclipse avec des orbites précises. **Les erreurs d’horaires d’entrée et de sortie n’ont pas encore été mesurées indépendamment.** Le [manifeste de référence](benchmarks/reference-manifest.json), le [CSV](benchmarks/results/orbit-igs12371.csv) et le [résumé](benchmarks/results/orbit-igs12371-summary.json) conservent les entrées et les résultats de ce pilote.
+Le [plan de validation scientifique](docs/plan-validation-scientifique.md) prévoit une comparaison à trajectoire identique avec NASA/JPL SPICE, puis la comparaison des bornes d’éclipse avec des orbites précises. **Les erreurs d’horaires d’entrée et de sortie n’ont pas encore été mesurées indépendamment.** Le [manifeste de référence](benchmarks/reference-manifest.json), le [CSV pilote](benchmarks/results/orbit-igs12371.csv) et son [résumé](benchmarks/results/orbit-igs12371-summary.json) conservent le premier cas.
 
-Pour reproduire le pilote orbital et les deux courbes depuis la racine du dépôt :
+Pour reproduire le pilote et la cohorte orbitale depuis la racine du dépôt :
 
 ```bash
 ./mvnw -B -ntp -Dtest=Sp3OrbitBenchmarkTest test
 cp target/benchmark-orbit-igs12371.csv benchmarks/results/orbit-igs12371.csv
 python3 benchmarks/plot_orbit_pilot.py
+./mvnw -B -ntp -Dtest=Sp3OrbitCohortBenchmarkTest test
+python3 benchmarks/summarize_orbit_cohort.py
 ```
 
 ## Intégration et état du projet

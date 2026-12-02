@@ -8,4 +8,4 @@ orekit-data-master/itrf-versions.conf -text
 orekit-data-master/DE-430-ephemerides/lnxp1990.430 -text
 
 # Preserve fixed-width SP3 provider records and their padded comment lines.
-benchmarks/fixtures/igs12371.sp3 -text -whitespace
+benchmarks/fixtures/*.sp3 -text -whitespace
