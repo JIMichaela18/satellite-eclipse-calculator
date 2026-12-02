@@ -44,6 +44,7 @@
     "back": "SUN"
   },
   "measured_precision": {
+    "sgp4_implementation_agreement": "benchmarks/results/sgp4-orekit-summary.json",
     "orbit_pilot": "benchmarks/results/orbit-igs12371-summary.json",
     "orbit_cohort": "benchmarks/results/orbit-cohort-summary.json",
     "eclipse_timing": null

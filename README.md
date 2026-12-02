@@ -112,6 +112,10 @@ La date de validation est un contrôle au démarrage et doit être couverte par 
 
 ## Validation scientifique
 
+Une comparaison avec l'implémentation [Vallado via `python-sgp4` 2.27](https://github.com/brandon-rhodes/python-sgp4) couvre **75 états TEME** provenant de 15 TLE historiques, à −12, −6, 0, +6 et +12 h de chaque époque. L'écart maximal Orekit–Vallado est **0,000010578 m** en position et **0,000000001542 m/s** en vitesse. Cela vérifie la cohérence numérique de la propagation SGP4/SDP4 ; **cela ne mesure pas la précision de l'orbite réelle ni des heures d'éclipse**. Les [vecteurs indépendants](benchmarks/results/sgp4-teme-reference.csv), les [écarts](benchmarks/results/sgp4-orekit-comparison.csv) et le [résumé](benchmarks/results/sgp4-orekit-summary.json) sont conservés.
+
+![Écart entre les propagations Orekit et Vallado selon l'âge du TLE](benchmarks/results/sgp4-orekit-offsets.svg)
+
 La suite logicielle couvre les erreurs HTTP, la validation des TLE et des dates, la couverture des données, les éclipses complètes ou tronquées et les échecs au démarrage. Une comparaison **orbitale** porte désormais sur **3 satellites GPS et 5 journées** (22–26 septembre 2003), soit **1 440 positions** face aux orbites finales IGS en SP3. Les écarts TLE–IGS ont une **médiane de 4,16 km**, un **P95 de 9,20 km** et un **maximum de 11,05 km**. Le temps GPS des SP3 est converti en UTC (décalage de 13 s en 2003) ; le repère IGS00 est [aligné sur ITRF2000 pour cette période](https://www.acc.igs.org/igs-frames.html). Ces chiffres sont des **écarts de position, pas des erreurs d’horaires d’éclipse**. La correspondance exacte des repères au centimètre n'a pas été évaluée.
 
 ![Médiane quotidienne des écarts orbitaux de trois satellites GPS](benchmarks/results/orbit-cohort.svg)
@@ -126,9 +130,11 @@ La deuxième courbe montre la répartition des 96 écarts. Une proportion de 95 
 
 Le [plan de validation scientifique](docs/plan-validation-scientifique.md) prévoit une comparaison à trajectoire identique avec NASA/JPL SPICE, puis la comparaison des bornes d’éclipse avec des orbites précises. **Les erreurs d’horaires d’entrée et de sortie n’ont pas encore été mesurées indépendamment.** Le [manifeste de référence](benchmarks/reference-manifest.json), le [CSV pilote](benchmarks/results/orbit-igs12371.csv) et son [résumé](benchmarks/results/orbit-igs12371-summary.json) conservent le premier cas.
 
-Pour reproduire le pilote et la cohorte orbitale depuis la racine du dépôt :
+Pour reproduire les comparaisons depuis la racine du dépôt :
 
 ```bash
+./mvnw -B -ntp -Dtest=Sgp4ImplementationBenchmarkTest test
+python3 benchmarks/summarize_sgp4_comparison.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitBenchmarkTest test
 cp target/benchmark-orbit-igs12371.csv benchmarks/results/orbit-igs12371.csv
 python3 benchmarks/plot_orbit_pilot.py

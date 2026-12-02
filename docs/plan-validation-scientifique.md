@@ -29,6 +29,20 @@ Figer versions d'Orekit, SPICE, scripts et noyaux ; conserver URL, taille, SHA-2
 
 Pour chaque TLE retenu, calculer position et vitesse à l'époque puis à `−12, −6, 0, +6, +12` heures avec Orekit et une implémentation SGP4 indépendante (SPICE SPK 10 ou vecteurs CelesTrak). Comparer en TEME après conversion de repère documentée. Rapporter l'écart de norme `||r_Orekit − r_ref||` en mètres et `||v_Orekit − v_ref||` en m/s, à chaque décalage ; tracer l'écart orbital en fonction du temps depuis l'époque du TLE. Toute divergence doit être examinée avant d'interpréter les éclipses. Aucun seuil d'« exactitude réelle » n'est déduit de cet accord entre propagateurs qui utilisent tous deux SGP4.
 
+**Résultat de la comparaison des implémentations — 2 décembre 2026.** Les 15 TLE figés (3 satellites × 5 jours) ont été propagés avec [python-sgp4 2.27](https://github.com/brandon-rhodes/python-sgp4), qui exécute le code C++ de Vallado, et avec Orekit 11.3.3. Pour ces orbites GPS de période voisine de 12 h, la bibliothèque Python sélectionne sa branche profonde `SDP4` (`method=d`) en mode amélioré ; les constantes WGS72 sont demandées explicitement. Les deux sorties sont comparées **dans TEME**, aux mêmes minutes depuis l'époque UTC de chaque TLE : `−720`, `−360`, `0`, `+360` et `+720`. Aucune transformation terrestre ou interpolation SP3 n'intervient dans cette comparaison.
+
+| Écart entre implémentations | Position | Vitesse |
+|---|---:|---:|
+| 75 états comparés | TEME, en m | TEME, en m/s |
+| Médiane | 0,000002709 m | 0,000000000395 m/s |
+| Maximum | 0,000010578 m | 0,000000001542 m/s |
+
+Les [75 vecteurs de référence](../benchmarks/results/sgp4-teme-reference.csv), les [écarts par cas](../benchmarks/results/sgp4-orekit-comparison.csv), le [résumé statistique](../benchmarks/results/sgp4-orekit-summary.json) et le [manifeste avec empreintes](../benchmarks/sgp4-reference.json) sont versionnés. Le test Maven relit les vecteurs figés sans installer Python et échoue au-delà de **0,1 m** en position ou **0,001 m/s** en vitesse ; ces bornes sont des garde-fous de cohérence numérique, pas des seuils de précision physique.
+
+![Écart numérique Orekit–Vallado selon les heures depuis l'époque du TLE](../benchmarks/results/sgp4-orekit-offsets.svg)
+
+Pour régénérer les vecteurs avec la version épinglée, créer un environnement Python isolé, installer `sgp4==2.27`, puis lancer `python benchmarks/generate_sgp4_reference.py`. Ensuite : `./mvnw -B -ntp -Dtest=Sgp4ImplementationBenchmarkTest test` et `python3 benchmarks/summarize_sgp4_comparison.py`. Le script vérifie la version et les empreintes des données. Cet accord très serré prouve que les deux **implémentations d'une même théorie** donnent presque les mêmes vecteurs pour ces 75 états. Il ne valide pas la trajectoire réelle ni les horaires d'éclipse ; les écarts avec IGS ci-dessous restent de l'ordre du kilomètre.
+
 ### Résultat pilote de la phase 1 — 22 septembre 2003
 
 Une première comparaison des positions est exécutée **sans SPICE ni noyau de temps SPICE**, avec le TLE figé et les 96 positions PRN 14 du SP3 IGS final. Le parseur SP3 d'Orekit lit le temps GPS ; le TLE est lu en UTC avec les données temporelles Orekit déjà versionnées. L'en-tête `IGS00` est interprété dans ITRF2000 pour cette comparaison kilométrique. Les positions TLE sont transformées dans ce repère aux 96 époques SP3 natives.
@@ -81,7 +95,7 @@ Reproduction depuis la racine du dépôt :
 python3 benchmarks/summarize_orbit_cohort.py
 ```
 
-Pour régénérer les TLE choisis, télécharger les trois archives à l'URL et à l'empreinte du [manifeste](../benchmarks/orbit-cohort-sources.json) dans un même dossier, puis lancer `python3 benchmarks/select_orbit_cohort.py --archive-dir <dossier>`. Cette étape valide les sommes de contrôle TLE avant la sélection. **Aucune erreur d'entrée ou de sortie d'éclipse n'est déduite de ces écarts orbitaux.** La comparaison Orekit contre SGP4 indépendant de la phase 1 et les recherches SPICE des phases suivantes restent à faire.
+Pour régénérer les TLE choisis, télécharger les trois archives à l'URL et à l'empreinte du [manifeste](../benchmarks/orbit-cohort-sources.json) dans un même dossier, puis lancer `python3 benchmarks/select_orbit_cohort.py --archive-dir <dossier>`. Cette étape valide les sommes de contrôle TLE avant la sélection. **Aucune erreur d'entrée ou de sortie d'éclipse n'est déduite de ces écarts orbitaux.** Les recherches SPICE des phases suivantes restent à faire.
 
 ### Phase 2 — Vérification géométrique à trajectoire identique
 
@@ -117,4 +131,4 @@ Produire les figures avec données tabulaires exportées en CSV : **(1)** chrono
 | 9–10 décembre | Comparaison SP3/TLE et cohorte multi-satellites | 3 h | Résultats bruts et appariement vérifiable |
 | 11–12 décembre | Statistiques, six courbes, revue des cas extrêmes | 5 h | Rapport chiffré, figures, limites et décision |
 
-**Total prévu initialement : 16 heures** sur deux semaines. La comparaison orbitale SP3 sur trois satellites et cinq journées, avec contrôle du temps GPS/UTC et justification du repère IGS00, est réalisée dès le 2 décembre. Restent la comparaison SGP4 indépendante, l'interpolation SP3, la référence SPICE et les mesures d'horaires d'éclipse. Si une source future manque, publier les phases déjà exécutées avec leur portée et reporter les chiffres correspondants sans les fabriquer.
+**Total prévu initialement : 16 heures** sur deux semaines. La comparaison des implémentations SGP4/SDP4 et la comparaison orbitale SP3 sur trois satellites et cinq journées, avec contrôle du temps GPS/UTC et justification du repère IGS00, sont réalisées dès le 2 décembre. Restent l'interpolation SP3, la référence SPICE et les mesures d'horaires d'éclipse. Si une source future manque, publier les phases déjà exécutées avec leur portée et reporter les chiffres correspondants sans les fabriquer.

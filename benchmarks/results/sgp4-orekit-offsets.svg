@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="620" viewBox="0 0 1060 620" role="img" aria-labelledby="title desc">
+<title id="title">Orekit versus Vallado SGP4/SDP4 differences around the TLE epoch</title>
+<desc id="desc">For each of 15 TLEs, positions and velocities are compared in TEME at five offsets from minus 12 to plus 12 hours. The plotted median and maximum numerical differences are in micrometres and nanometres per second. These are not physical orbit or eclipse timing errors.</desc>
+<rect width="100%" height="100%" fill="#f5f8fc"/>
+<text x="45" y="46" fill="#173047" font-family="sans-serif" font-size="27" font-weight="700">Two SGP4 implementations agree numerically</text>
+<text x="45" y="76" fill="#526b7d" font-family="sans-serif" font-size="16">15 historical GPS TLEs · 75 TEME state comparisons · WGS72</text>
+<rect x="48" y="108" width="965" height="470" rx="16" fill="white" stroke="#dce4ec"/>
+<text x="95" y="136" fill="#25455a" font-family="sans-serif" font-size="16" font-weight="700">Position difference (µm)</text>
+<text x="95" y="374" fill="#25455a" font-family="sans-serif" font-size="16" font-weight="700">Velocity difference (nm/s)</text>
+<line x1="95" y1="320.0" x2="975" y2="320.0" stroke="#dfe8ef"/>
+<text x="83" y="325.0" text-anchor="end" fill="#526b7d" font-family="sans-serif" font-size="13">0</text>
+<line x1="95" y1="235.0" x2="975" y2="235.0" stroke="#dfe8ef"/>
+<text x="83" y="240.0" text-anchor="end" fill="#526b7d" font-family="sans-serif" font-size="13">6</text>
+<line x1="95" y1="150.0" x2="975" y2="150.0" stroke="#dfe8ef"/>
+<text x="83" y="155.0" text-anchor="end" fill="#526b7d" font-family="sans-serif" font-size="13">12</text>
+<line x1="95" y1="545.0" x2="975" y2="545.0" stroke="#dfe8ef"/>
+<text x="83" y="550.0" text-anchor="end" fill="#526b7d" font-family="sans-serif" font-size="13">0</text>
+<line x1="95" y1="467.5" x2="975" y2="467.5" stroke="#dfe8ef"/>
+<text x="83" y="472.5" text-anchor="end" fill="#526b7d" font-family="sans-serif" font-size="13">1.25</text>
+<line x1="95" y1="390.0" x2="975" y2="390.0" stroke="#dfe8ef"/>
+<text x="83" y="395.0" text-anchor="end" fill="#526b7d" font-family="sans-serif" font-size="13">2.5</text>
+<polyline points="95.0,281.3 315.0,281.1 535.0,281.6 755.0,281.9 975.0,281.6" fill="none" stroke="#2474ac" stroke-width="3"/>
+<circle cx="95.0" cy="281.3" r="4" fill="#2474ac"/>
+<circle cx="315.0" cy="281.1" r="4" fill="#2474ac"/>
+<circle cx="535.0" cy="281.6" r="4" fill="#2474ac"/>
+<circle cx="755.0" cy="281.9" r="4" fill="#2474ac"/>
+<circle cx="975.0" cy="281.6" r="4" fill="#2474ac"/>
+<polyline points="95.0,215.4 315.0,213.7 535.0,192.1 755.0,190.9 975.0,170.1" fill="none" stroke="#d16c44" stroke-width="3"/>
+<circle cx="95.0" cy="215.4" r="4" fill="#d16c44"/>
+<circle cx="315.0" cy="213.7" r="4" fill="#d16c44"/>
+<circle cx="535.0" cy="192.1" r="4" fill="#d16c44"/>
+<circle cx="755.0" cy="190.9" r="4" fill="#d16c44"/>
+<circle cx="975.0" cy="170.1" r="4" fill="#d16c44"/>
+<polyline points="95.0,520.3 315.0,520.2 535.0,520.5 755.0,520.7 975.0,520.5" fill="none" stroke="#2474ac" stroke-width="3"/>
+<circle cx="95.0" cy="520.3" r="4" fill="#2474ac"/>
+<circle cx="315.0" cy="520.2" r="4" fill="#2474ac"/>
+<circle cx="535.0" cy="520.5" r="4" fill="#2474ac"/>
+<circle cx="755.0" cy="520.7" r="4" fill="#2474ac"/>
+<circle cx="975.0" cy="520.5" r="4" fill="#2474ac"/>
+<polyline points="95.0,478.3 315.0,477.2 535.0,463.3 755.0,462.5 975.0,449.4" fill="none" stroke="#d16c44" stroke-width="3"/>
+<circle cx="95.0" cy="478.3" r="4" fill="#d16c44"/>
+<circle cx="315.0" cy="477.2" r="4" fill="#d16c44"/>
+<circle cx="535.0" cy="463.3" r="4" fill="#d16c44"/>
+<circle cx="755.0" cy="462.5" r="4" fill="#d16c44"/>
+<circle cx="975.0" cy="449.4" r="4" fill="#d16c44"/>
+<text x="95.0" y="574" text-anchor="middle" fill="#344e62" font-family="sans-serif" font-size="14">-12 h</text>
+<text x="315.0" y="574" text-anchor="middle" fill="#344e62" font-family="sans-serif" font-size="14">-6 h</text>
+<text x="535.0" y="574" text-anchor="middle" fill="#344e62" font-family="sans-serif" font-size="14">+0 h</text>
+<text x="755.0" y="574" text-anchor="middle" fill="#344e62" font-family="sans-serif" font-size="14">+6 h</text>
+<text x="975.0" y="574" text-anchor="middle" fill="#344e62" font-family="sans-serif" font-size="14">+12 h</text>
+<line x1="710" y1="132" x2="750" y2="132" stroke="#2474ac" stroke-width="3"/><text x="758" y="137" fill="#344e62" font-family="sans-serif" font-size="14">Median</text>
+<line x1="840" y1="132" x2="880" y2="132" stroke="#d16c44" stroke-width="3"/><text x="888" y="137" fill="#344e62" font-family="sans-serif" font-size="14">Maximum</text>
+<text x="48" y="601" fill="#627688" font-family="sans-serif" font-size="13">Numerical implementation agreement only; physical orbit differences versus IGS are kilometres.</text>
+</svg>

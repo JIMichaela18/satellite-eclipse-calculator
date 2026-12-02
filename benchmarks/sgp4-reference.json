@@ -1,0 +1,19 @@
+{
+  "status": "independent_sgp4_sdp4_implementation_reference",
+  "package": "sgp4",
+  "sgp4_version": "2.27",
+  "implementation": "Vallado C++ backend through python-sgp4 (accelerated=True)",
+  "source": "https://github.com/brandon-rhodes/python-sgp4",
+  "upstream_algorithm": "https://github.com/CelesTrak/fundamentals-of-astrodynamics/tree/main/software/cpp/SGP4",
+  "gravity_constants": "WGS72",
+  "branch_and_mode": "deep-space SDP4 (method=d), improved operation mode (i)",
+  "reference_frame": "TEME",
+  "time_basis": "Minutes since each TLE's UTC epoch; no leap second occurs within these windows",
+  "offset_minutes": [-720, -360, 0, 360, 720],
+  "tle_fixture": "benchmarks/fixtures/orbit-cohort-tles.tsv",
+  "tle_fixture_sha256": "eb845836b7361c2070891d4eafebb9d6b6eca671913de0eff1c77203d070a1f9",
+  "reference_csv": "benchmarks/results/sgp4-teme-reference.csv",
+  "reference_csv_sha256": "b6aaf2b2a11f0c017fbab52405dd6c8b595f38689f1556c43ad33b494b0e1250",
+  "units": {"position": "m", "velocity": "m/s"},
+  "purpose": "Cross-check Orekit TLE propagation with another implementation of the same SGP4/SDP4 theory; not a physical orbit-accuracy measurement."
+}

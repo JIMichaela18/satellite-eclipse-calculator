@@ -112,6 +112,10 @@ The validation date is a startup probe and must be covered by the selected datas
 
 ## Scientific validation
 
+A comparison with [Vallado's implementation through `python-sgp4` 2.27](https://github.com/brandon-rhodes/python-sgp4) covers **75 TEME states** from 15 historical TLEs, at −12, −6, 0, +6 and +12 hours from each epoch. The maximum Orekit–Vallado difference is **0.000010578 m** in position and **0.000000001542 m/s** in velocity. This checks numerical agreement between SGP4/SDP4 implementations; **it does not measure real orbit or eclipse timing accuracy**. The [independent vectors](benchmarks/results/sgp4-teme-reference.csv), [per-case differences](benchmarks/results/sgp4-orekit-comparison.csv), and [summary](benchmarks/results/sgp4-orekit-summary.json) are retained.
+
+![Orekit versus Vallado propagation difference by time from TLE epoch](benchmarks/results/sgp4-orekit-offsets.svg)
+
 The software test suite covers HTTP errors, TLE and date validation, data coverage, complete and clipped eclipses, and startup failures. The **orbital** benchmark now covers **3 GPS satellites over 5 days** (22–26 September 2003): **1,440 positions** compared with IGS final SP3 orbits. The TLE–IGS differences have a **4.16 km median**, **9.20 km P95**, and **11.05 km maximum**. SP3 GPS timestamps are converted to UTC (13-second offset in 2003); the IGS00 frame was [aligned to ITRF2000 in this period](https://www.acc.igs.org/igs-frames.html). These are **position differences, not eclipse timing errors**. Centimetre-level frame agreement has not been evaluated.
 
 ![Daily median orbital position differences for three GPS satellites](benchmarks/results/orbit-cohort.svg)
@@ -126,9 +130,11 @@ The second curve shows how the 96 differences are distributed. A value of 95% at
 
 The [scientific validation plan](docs/plan-validation-scientifique.md) specifies how to compare the same trajectory with NASA/JPL SPICE, then compare eclipse boundaries against precise orbits. **Independent entry/exit timing errors have not yet been measured.** The [reference manifest](benchmarks/reference-manifest.json), [pilot CSV](benchmarks/results/orbit-igs12371.csv), and its [summary](benchmarks/results/orbit-igs12371-summary.json) retain the first case.
 
-Reproduce the orbital pilot and cohort from the repository root:
+Reproduce the comparisons from the repository root:
 
 ```bash
+./mvnw -B -ntp -Dtest=Sgp4ImplementationBenchmarkTest test
+python3 benchmarks/summarize_sgp4_comparison.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitBenchmarkTest test
 cp target/benchmark-orbit-igs12371.csv benchmarks/results/orbit-igs12371.csv
 python3 benchmarks/plot_orbit_pilot.py
