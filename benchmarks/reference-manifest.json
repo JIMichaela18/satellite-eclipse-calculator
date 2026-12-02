@@ -3,7 +3,8 @@
   "satellite": {
     "name": "GPS BIIR-06",
     "norad_id": 26605,
-    "historical_prn": "to_confirm_from_official_mapping_at_test_epoch"
+    "historical_prn": "G14 (NORAD 26605; mapping in CelesTrak AAS 07-127, Table PRN Mapping)",
+    "mapping_source": "https://celestrak.org/publications/AAS/07-127/AAS-07-127.pdf"
   },
   "tle": {
     "source": "https://celestrak.org/norad/archives/legacy/gps2r-06.zip",
@@ -20,9 +21,17 @@
     "gps_week": 1237,
     "gps_day": 1,
     "filename_legacy": "igs12371.sp3.Z",
+    "source_url": "https://garner.ucsd.edu/pub/products/1237/igs12371.sp3.Z",
     "source_catalog": "https://connect.igs.org/products-access/",
-    "acquired": false,
-    "access_note": "HTTPS checks to IGN and CDDIS timed out; test official mirrors or Earthdata authentication before fixing a reference file"
+    "acquired": true,
+    "compressed_bytes": 73349,
+    "compressed_sha256": "b942edf371a91ad9f85b0104c895ad9b2eaf4230a08aa9e14f379b5bb559fc84",
+    "format": "SP3a",
+    "frame_header": "IGS00",
+    "cadence_seconds": 900,
+    "G14_position_records": 96,
+    "local_cached_path": "/private/tmp/igs12371.sp3.Z",
+    "note": "IGS SP3 positions acquired; no orbital or eclipse error computed yet"
   },
   "reference_event_method": {
     "source": "https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/gf.html",
