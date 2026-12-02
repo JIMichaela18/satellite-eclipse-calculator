@@ -1,5 +1,5 @@
 {
-  "status": "seed_fixture_only_no_orbit_or_eclipse_comparison_yet",
+  "status": "one_day_orbit_pilot_measured_eclipse_timing_pending",
   "satellite": {
     "name": "GPS BIIR-06",
     "norad_id": 26605,
@@ -31,7 +31,9 @@
     "cadence_seconds": 900,
     "G14_position_records": 96,
     "local_cached_path": "/private/tmp/igs12371.sp3.Z",
-    "note": "IGS SP3 positions acquired; no orbital or eclipse error computed yet"
+    "note": "IGS SP3 positions acquired; no orbital or eclipse error computed yet",
+    "plaintext_fixture_path": "benchmarks/fixtures/igs12371.sp3",
+    "plaintext_sha256": "51a3407faa0d2eab1ad0efa25206d9ad28c3307f8f85d736ca50c4f31901f03d"
   },
   "reference_event_method": {
     "source": "https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/gf.html",
@@ -41,5 +43,8 @@
     "front": "EARTH",
     "back": "SUN"
   },
-  "measured_precision": null
+  "measured_precision": {
+    "orbit_pilot": "benchmarks/results/orbit-igs12371-summary.json",
+    "eclipse_timing": null
+  }
 }

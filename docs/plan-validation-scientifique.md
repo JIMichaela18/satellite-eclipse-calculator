@@ -29,6 +29,23 @@ Figer versions d'Orekit, SPICE, scripts et noyaux ; conserver URL, taille, SHA-2
 
 Pour chaque TLE retenu, calculer position et vitesse à l'époque puis à `−12, −6, 0, +6, +12` heures avec Orekit et une implémentation SGP4 indépendante (SPICE SPK 10 ou vecteurs CelesTrak). Comparer en TEME après conversion de repère documentée. Rapporter l'écart de norme `||r_Orekit − r_ref||` en mètres et `||v_Orekit − v_ref||` en m/s, à chaque décalage ; tracer l'écart orbital en fonction du temps depuis l'époque du TLE. Toute divergence doit être examinée avant d'interpréter les éclipses. Aucun seuil d'« exactitude réelle » n'est déduit de cet accord entre propagateurs qui utilisent tous deux SGP4.
 
+### Résultat pilote de la phase 1 — 22 septembre 2003
+
+Une première comparaison des positions est exécutée **sans SPICE ni noyau de temps SPICE**, avec le TLE figé et les 96 positions PRN 14 du SP3 IGS final. Le parseur SP3 d'Orekit lit le temps GPS ; le TLE est lu en UTC avec les données temporelles Orekit déjà versionnées. L'en-tête `IGS00` est interprété ici comme ITRF2000 : ce rapprochement doit être vérifié avant de prétendre à une exactitude métrique. Les positions TLE sont transformées dans ce repère aux 96 époques SP3 natives.
+
+| Mesure de `||r_TLE − r_IGS||` | Résultat pilote |
+|---|---:|
+| Nombre d'échantillons | 96, espacés de 900 s |
+| Minimum | 2 063,178 m |
+| Moyenne | 4 429,225 m |
+| Médiane | 3 437,382 m |
+| RMSE | 4 823,400 m |
+| P95 (rang supérieur) | 7 648,925 m |
+| Maximum | 7 832,723 m |
+| Échantillon le plus proche de l'époque du TLE | 3 154,034 m, à −0,109 h |
+
+Les [96 écarts CSV](../benchmarks/results/orbit-igs12371.csv), le [résumé avec sommes de contrôle](../benchmarks/results/orbit-igs12371-summary.json) et la [courbe](../benchmarks/results/orbit-igs12371.svg) sont versionnés. Reproduction : `./mvnw -o -B -ntp -Dtest=Sp3OrbitBenchmarkTest test`, puis copier `target/benchmark-orbit-igs12371.csv` dans `benchmarks/results/orbit-igs12371.csv` et exécuter `python3 benchmarks/plot_orbit_pilot.py`. Ce résultat porte sur **un satellite et un jour** ; il mesure un écart orbital et ne donne aucun écart d'heure d'éclipse.
+
 ### Phase 2 — Vérification géométrique à trajectoire identique
 
 Exporter la trajectoire Orekit en états datés puis construire une éphéméride SPICE à partir de ces **mêmes états**. Comparer `GFOCLT FULL` aux instants d'entrée/sortie du service, avec même ellipsoïde terrestre, même rayon solaire, mêmes positions du Soleil, mêmes conventions de correction de lumière et même fenêtre. Répéter l'interpolation de trajectoire à 60, 30 et 15 secondes et les paramètres de recherche d'événements jusqu'à convergence. Faire une seconde comparaison avec les éphémérides solaires SPICE pour mesurer l'effet de ce choix de source.

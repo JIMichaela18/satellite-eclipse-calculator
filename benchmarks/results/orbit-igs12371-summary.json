@@ -1,0 +1,30 @@
+{
+  "status": "measured_orbit_pilot_only",
+  "comparison": "TLE/SGP4 via Orekit vs IGS final SP3 positions",
+  "satellite": "GPS BIIR-06 / NORAD 26605 / historical PRN 14",
+  "sp3_date_gps": "2003-09-22",
+  "samples": 96,
+  "cadence_seconds": 900,
+  "tle_epoch_utc": "2003-09-22T12:36:19.352736Z",
+  "reference_frame_assumption": "SP3 IGS00 interpreted as ITRF2000; confirm transformation before claiming metre-level accuracy",
+  "time_scales": "SP3 GPS time parsed by Orekit; TLE uses UTC from pinned Orekit data",
+  "source_sha256": {
+    "sp3_plaintext": "51a3407faa0d2eab1ad0efa25206d9ad28c3307f8f85d736ca50c4f31901f03d",
+    "csv": "415e06cd1cb8537ec9ac23a8a12621bfef698c0e91adebef0a74031ba7cd163e"
+  },
+  "position_error_m": {
+    "minimum": 2063.178391,
+    "mean": 4429.225096552083,
+    "median": 3437.381793,
+    "rmse": 4823.400266896544,
+    "p95_nearest_rank": 7648.924809,
+    "maximum": 7832.723266,
+    "nearest_tle_epoch_sample": {
+      "utc": "2003-09-22T12:29:47.000",
+      "age_hours": -0.108986871,
+      "error_m": 3154.034182
+    }
+  },
+  "eclipse_timing_error_seconds": null,
+  "scope": "One satellite, one day. Quantifies an orbital difference only; does not validate eclipse boundaries."
+}
