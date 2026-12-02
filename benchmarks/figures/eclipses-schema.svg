@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="730" viewBox="0 0 1220 730" role="img" aria-labelledby="title desc">
+  <title id="title">Geometry of a satellite eclipse by Earth</title>
+  <desc id="desc">The Sun illuminates Earth. Behind Earth are the penumbra and umbra. A spacecraft orbit crosses the umbra with an entry and an exit. The diagram is not to scale.</desc>
+  <defs>
+    <radialGradient id="sun"><stop offset="0" stop-color="#fff5ba"/><stop offset="0.7" stop-color="#ffd260"/><stop offset="1" stop-color="#f58e31"/></radialGradient>
+    <radialGradient id="earth"><stop offset="0" stop-color="#69d1e2"/><stop offset="0.6" stop-color="#287ca6"/><stop offset="1" stop-color="#134a7e"/></radialGradient>
+    <marker id="orbitArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8fe0ef"/></marker>
+  </defs>
+  <rect width="1220" height="730" fill="#101f37"/>
+  <text x="52" y="52" fill="white" font-family="sans-serif" font-size="29" font-weight="700">When a satellite enters Earth's shadow</text>
+  <text x="52" y="84" fill="#bad2e6" font-family="sans-serif" font-size="16">The SPICE comparison will check shadow entry and exit times, beyond orbital positions.</text>
+  <path d="M212 252 L470 295 M212 385 L470 346 M212 319 L470 319" stroke="#e9b873" stroke-width="2" opacity=".55"/>
+  <path d="M615 253 L1105 170 L1105 470 L615 387 Z" fill="#695ca0" opacity=".45"/>
+  <path d="M615 253 L1105 300 L1105 340 L615 387 Z" fill="#27345e" opacity=".95"/>
+  <path d="M615 253 L1105 300 M615 387 L1105 340" fill="none" stroke="#a8a2d4" stroke-width="2" stroke-dasharray="6 6"/>
+  <ellipse cx="545" cy="320" rx="260" ry="145" fill="none" stroke="#8fe0ef" stroke-width="3" opacity=".9"/>
+  <path d="M700 205 Q770 238 801 291" fill="none" stroke="#8fe0ef" stroke-width="3" marker-end="url(#orbitArrow)"/>
+  <circle cx="128" cy="319" r="93" fill="url(#sun)"/>
+  <circle cx="545" cy="320" r="75" fill="url(#earth)" stroke="#76cde0" stroke-width="2"/>
+  <path d="M506 300 Q535 284 555 301 L546 319 Q528 336 505 325 Z M557 346 Q588 334 599 353 L576 373 Q556 370 557 346 Z" fill="#63be91" opacity=".78"/>
+  <circle cx="787" cy="272" r="11" fill="#f2a76e" stroke="white" stroke-width="3"/>
+  <circle cx="787" cy="368" r="11" fill="#74dcbb" stroke="white" stroke-width="3"/>
+  <text x="128" y="437" text-anchor="middle" fill="white" font-family="sans-serif" font-size="20" font-weight="700">Sun</text>
+  <text x="545" y="327" text-anchor="middle" fill="white" font-family="sans-serif" font-size="20" font-weight="700">Earth</text>
+  <text x="921" y="316" text-anchor="middle" fill="white" font-family="sans-serif" font-size="17" font-weight="700">umbra (full shadow)</text>
+  <text x="971" y="227" text-anchor="middle" fill="#d5c9fa" font-family="sans-serif" font-size="17">penumbra</text>
+  <path d="M786 265 L727 204" stroke="#f2a76e" stroke-width="2"/>
+  <text x="650" y="191" fill="#ffc69f" font-family="sans-serif" font-size="17" font-weight="700">shadow entry</text>
+  <path d="M789 379 L838 420" stroke="#74dcbb" stroke-width="2"/>
+  <text x="829" y="444" fill="#a2f1d8" font-family="sans-serif" font-size="17" font-weight="700">shadow exit</text>
+  <text x="70" y="524" fill="#a9c0d5" font-family="sans-serif" font-size="14">Illustration, not to scale: the orbit and shadow cone are enlarged for clarity.</text>
+  <rect x="46" y="557" width="1128" height="124" rx="18" fill="#1c3452"/>
+  <text x="74" y="594" fill="#e8f4ff" font-family="sans-serif" font-size="18" font-weight="700">Validation workflow</text>
+  <rect x="75" y="610" width="250" height="46" rx="10" fill="#2a5978"/>
+  <text x="200" y="639" text-anchor="middle" fill="white" font-family="sans-serif" font-size="15">TLE or IGS trajectory</text>
+  <text x="346" y="640" fill="#b9d1e6" font-family="sans-serif" font-size="23">→</text>
+  <rect x="394" y="610" width="284" height="46" rx="10" fill="#385574"/>
+  <text x="536" y="639" text-anchor="middle" fill="white" font-family="sans-serif" font-size="15">SPICE GFOCLT « FULL »</text>
+  <text x="700" y="640" fill="#b9d1e6" font-family="sans-serif" font-size="23">→</text>
+  <rect x="748" y="610" width="392" height="46" rx="10" fill="#3b6673"/>
+  <text x="944" y="639" text-anchor="middle" fill="white" font-family="sans-serif" font-size="15">Entry / exit timing differences (s)</text>
+</svg>

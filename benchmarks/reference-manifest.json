@@ -1,0 +1,51 @@
+{
+  "status": "five_day_three_satellite_orbit_cohort_measured_eclipse_timing_pending",
+  "satellite": {
+    "name": "GPS BIIR-06",
+    "norad_id": 26605,
+    "historical_prn": "G14 (NORAD 26605; mapping in CelesTrak AAS 07-127, Table PRN Mapping)",
+    "mapping_source": "https://celestrak.org/publications/AAS/07-127/AAS-07-127.pdf"
+  },
+  "tle": {
+    "source": "https://celestrak.org/norad/archives/legacy/gps2r-06.zip",
+    "archive_sha256": "fdb39062c1772be63cd8890c11c6c5cdb5f9197b56e6b2a2c68dd5770662bc51",
+    "archive_bytes": 68267,
+    "fixture_path": "benchmarks/fixtures/gps_biir06_2003-09-22.tle",
+    "fixture_sha256": "30b5f3befaa5614f355f5baaf7aa0409e173867c8af7c441684745355cb5fac4",
+    "epoch_utc": "2003-09-22T12:36:19.352736Z",
+    "format_and_checksum_verified": true,
+    "archive_total_pairs": 2102
+  },
+  "pilot_igs": {
+    "date_utc": "2003-09-22",
+    "gps_week": 1237,
+    "gps_day": 1,
+    "filename_legacy": "igs12371.sp3.Z",
+    "source_url": "https://garner.ucsd.edu/pub/products/1237/igs12371.sp3.Z",
+    "source_catalog": "https://connect.igs.org/products-access/",
+    "acquired": true,
+    "compressed_bytes": 73349,
+    "compressed_sha256": "b942edf371a91ad9f85b0104c895ad9b2eaf4230a08aa9e14f379b5bb559fc84",
+    "format": "SP3a",
+    "frame_header": "IGS00",
+    "cadence_seconds": 900,
+    "G14_position_records": 96,
+    "note": "Initial IGS SP3 pilot positions acquired; orbital comparisons are reported in measured_precision; eclipse timing remains unmeasured",
+    "plaintext_fixture_path": "benchmarks/fixtures/igs12371.sp3",
+    "plaintext_sha256": "51a3407faa0d2eab1ad0efa25206d9ad28c3307f8f85d736ca50c4f31901f03d"
+  },
+  "reference_event_method": {
+    "source": "https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/gf.html",
+    "function": "GFOCLT",
+    "occlusion": "FULL",
+    "observer": "spacecraft",
+    "front": "EARTH",
+    "back": "SUN"
+  },
+  "measured_precision": {
+    "sgp4_implementation_agreement": "benchmarks/results/sgp4-orekit-summary.json",
+    "orbit_pilot": "benchmarks/results/orbit-igs12371-summary.json",
+    "orbit_cohort": "benchmarks/results/orbit-cohort-summary.json",
+    "eclipse_timing": null
+  }
+}

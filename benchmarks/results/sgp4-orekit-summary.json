@@ -1,0 +1,204 @@
+{
+  "status": "measured_implementation_agreement_not_physical_accuracy",
+  "comparison": "Orekit 11.3.3 TLE propagator vs python-sgp4 2.27 Vallado C++ backend",
+  "frame": "TEME",
+  "sample_design": "15 TLEs (3 satellites x 5 days), each at -12, -6, 0, +6 and +12 hours from its UTC epoch",
+  "gravity_constants": "WGS72",
+  "source_manifest": "benchmarks/sgp4-reference.json",
+  "source_sha256": {
+    "python_sgp4_reference_csv": "b6aaf2b2a11f0c017fbab52405dd6c8b595f38689f1556c43ad33b494b0e1250",
+    "comparison_csv": "cd34b5a3158cb814f7bf020a3eda40f775fc2ffbdf7148ba4b3cf684d9174334"
+  },
+  "numerical_agreement_guard": {
+    "maximum_position_m_less_than": 0.1,
+    "maximum_velocity_m_s_less_than": 0.001
+  },
+  "position_difference_m": {
+    "samples": 75,
+    "minimum": 4e-09,
+    "mean": 3.50276e-06,
+    "median": 2.709e-06,
+    "rmse": 4.858370466181708e-06,
+    "p95_nearest_rank": 1.0345e-05,
+    "maximum": 1.0578e-05
+  },
+  "velocity_difference_m_s": {
+    "samples": 75,
+    "minimum": 1e-12,
+    "mean": 5.109733333333333e-10,
+    "median": 3.95e-10,
+    "rmse": 7.085220579958444e-10,
+    "p95_nearest_rank": 1.508e-09,
+    "maximum": 1.542e-09
+  },
+  "by_offset": [
+    {
+      "offset_minutes": -720,
+      "position_difference_m": {
+        "samples": 15,
+        "minimum": 5e-09,
+        "mean": 3.0799333333333333e-06,
+        "median": 2.735e-06,
+        "rmse": 4.138154540371831e-06,
+        "p95_nearest_rank": 7.38e-06,
+        "maximum": 7.38e-06
+      },
+      "velocity_difference_m_s": {
+        "samples": 15,
+        "minimum": 1e-12,
+        "mean": 4.4953333333333334e-10,
+        "median": 3.98e-10,
+        "rmse": 6.034825045793236e-10,
+        "p95_nearest_rank": 1.076e-09,
+        "maximum": 1.076e-09
+      }
+    },
+    {
+      "offset_minutes": -360,
+      "position_difference_m": {
+        "samples": 15,
+        "minimum": 7e-09,
+        "mean": 3.1197333333333334e-06,
+        "median": 2.744e-06,
+        "rmse": 4.197654900854365e-06,
+        "p95_nearest_rank": 7.501e-06,
+        "maximum": 7.501e-06
+      },
+      "velocity_difference_m_s": {
+        "samples": 15,
+        "minimum": 1e-12,
+        "mean": 4.5513333333333335e-10,
+        "median": 4e-10,
+        "rmse": 6.121953391960227e-10,
+        "p95_nearest_rank": 1.094e-09,
+        "maximum": 1.094e-09
+      }
+    },
+    {
+      "offset_minutes": 0,
+      "position_difference_m": {
+        "samples": 15,
+        "minimum": 3e-08,
+        "mean": 3.5877333333333334e-06,
+        "median": 2.71e-06,
+        "rmse": 4.954839694682362e-06,
+        "p95_nearest_rank": 9.03e-06,
+        "maximum": 9.03e-06
+      },
+      "velocity_difference_m_s": {
+        "samples": 15,
+        "minimum": 5e-12,
+        "mean": 5.236e-10,
+        "median": 3.95e-10,
+        "rmse": 7.226859161027931e-10,
+        "p95_nearest_rank": 1.317e-09,
+        "maximum": 1.317e-09
+      }
+    },
+    {
+      "offset_minutes": 360,
+      "position_difference_m": {
+        "samples": 15,
+        "minimum": 1.2e-08,
+        "mean": 3.6344e-06,
+        "median": 2.692e-06,
+        "rmse": 5.022910404669123e-06,
+        "p95_nearest_rank": 9.116e-06,
+        "maximum": 9.116e-06
+      },
+      "velocity_difference_m_s": {
+        "samples": 15,
+        "minimum": 2e-12,
+        "mean": 5.300666666666666e-10,
+        "median": 3.92e-10,
+        "rmse": 7.327827781819112e-10,
+        "p95_nearest_rank": 1.33e-09,
+        "maximum": 1.33e-09
+      }
+    },
+    {
+      "offset_minutes": 720,
+      "position_difference_m": {
+        "samples": 15,
+        "minimum": 4e-09,
+        "mean": 4.092e-06,
+        "median": 2.709e-06,
+        "rmse": 5.7874107278932025e-06,
+        "p95_nearest_rank": 1.0578e-05,
+        "maximum": 1.0578e-05
+      },
+      "velocity_difference_m_s": {
+        "samples": 15,
+        "minimum": 1e-12,
+        "mean": 5.965333333333333e-10,
+        "median": 3.95e-10,
+        "rmse": 8.436810613812149e-10,
+        "p95_nearest_rank": 1.542e-09,
+        "maximum": 1.542e-09
+      }
+    }
+  ],
+  "by_satellite": {
+    "14": {
+      "position_difference_m": {
+        "samples": 25,
+        "minimum": 2.025e-06,
+        "mean": 2.65628e-06,
+        "median": 2.731e-06,
+        "rmse": 2.6704190607468336e-06,
+        "p95_nearest_rank": 2.977e-06,
+        "maximum": 2.989e-06
+      },
+      "velocity_difference_m_s": {
+        "samples": 25,
+        "minimum": 2.93e-10,
+        "mean": 3.8664e-10,
+        "median": 3.98e-10,
+        "rmse": 3.88825822187776e-10,
+        "p95_nearest_rank": 4.34e-10,
+        "maximum": 4.36e-10
+      }
+    },
+    "16": {
+      "position_difference_m": {
+        "samples": 25,
+        "minimum": 2.244e-06,
+        "mean": 7.60748e-06,
+        "median": 7.501e-06,
+        "rmse": 7.9645614643871e-06,
+        "p95_nearest_rank": 1.0578e-05,
+        "maximum": 1.0578e-05
+      },
+      "velocity_difference_m_s": {
+        "samples": 25,
+        "minimum": 3.27e-10,
+        "mean": 1.10952e-09,
+        "median": 1.094e-09,
+        "rmse": 1.161580027376504e-09,
+        "p95_nearest_rank": 1.542e-09,
+        "maximum": 1.542e-09
+      }
+    },
+    "28": {
+      "position_difference_m": {
+        "samples": 25,
+        "minimum": 4e-09,
+        "mean": 2.4452e-07,
+        "median": 3.5e-08,
+        "rmse": 4.958966424568732e-07,
+        "p95_nearest_rank": 1.132e-06,
+        "maximum": 1.25e-06
+      },
+      "velocity_difference_m_s": {
+        "samples": 25,
+        "minimum": 1e-12,
+        "mean": 3.676e-11,
+        "median": 5e-12,
+        "rmse": 7.454421506730083e-11,
+        "p95_nearest_rank": 1.67e-10,
+        "maximum": 1.84e-10
+      }
+    }
+  },
+  "interpretation": "Agreement between two implementations of the same SGP4/SDP4 theory checks software consistency. It cannot establish physical orbit or eclipse-timing accuracy; compare with IGS and independent event times for those questions."
+}

@@ -1,0 +1,19 @@
+{
+  "status": "pinned_five_day_three_satellite_orbit_cohort",
+  "selection_rule": "For each satellite and GPS day, choose the valid-checksum TLE whose UTC epoch is closest to 12:00 UTC; break ties by earlier epoch.",
+  "dates_gps": ["2003-09-22", "2003-09-23", "2003-09-24", "2003-09-25", "2003-09-26"],
+  "satellite_mapping_source": "https://files.igs.org/pub/station/general/igs_satellite_metadata.snx",
+  "satellite_mapping_sha256_at_acquisition": "189274f65f8a512f5ccca9a7e86966d1e727bb3645fe9247d8e03244f255b96c",
+  "satellites": [
+    {"prn": "14", "svn": "G041", "norad_id": 26605, "archive_filename": "gps2r-06.zip", "archive_url": "https://celestrak.org/norad/archives/legacy/gps2r-06.zip", "archive_sha256": "fdb39062c1772be63cd8890c11c6c5cdb5f9197b56e6b2a2c68dd5770662bc51", "valid_tle_pairs": 2102},
+    {"prn": "16", "svn": "G056", "norad_id": 27663, "archive_filename": "gps2r-08.zip", "archive_url": "https://celestrak.org/norad/archives/legacy/gps2r-08.zip", "archive_sha256": "da76fefc16a879bea237f72dd01885e59fe6bf5fc5c0be3fee8ce76d507dc16e", "valid_tle_pairs": 791},
+    {"prn": "28", "svn": "G044", "norad_id": 26407, "archive_filename": "gps2r-05.zip", "archive_url": "https://celestrak.org/norad/archives/legacy/gps2r-05.zip", "archive_sha256": "967e0ffa256535201439ee1068a62d8cdc4f2b44cbe7317bdbe94eb8d055eb28", "valid_tle_pairs": 2176}
+  ],
+  "sp3": [
+    {"gps_date": "2003-09-22", "file": "igs12371.sp3", "url": "https://garner.ucsd.edu/pub/products/1237/igs12371.sp3.Z", "compressed_sha256": "b942edf371a91ad9f85b0104c895ad9b2eaf4230a08aa9e14f379b5bb559fc84", "plaintext_sha256": "51a3407faa0d2eab1ad0efa25206d9ad28c3307f8f85d736ca50c4f31901f03d"},
+    {"gps_date": "2003-09-23", "file": "igs12372.sp3", "url": "https://garner.ucsd.edu/pub/products/1237/igs12372.sp3.Z", "compressed_sha256": "8f4ab54d9cef408cb355c80f4afdce1075ad6ceecb7ab1ac8784b827a9e17b39", "plaintext_sha256": "3628cd28cc8a177a2688f7d24ad272236a780d8ec4070f601d133bdb00feb7e7"},
+    {"gps_date": "2003-09-24", "file": "igs12373.sp3", "url": "https://garner.ucsd.edu/pub/products/1237/igs12373.sp3.Z", "compressed_sha256": "c6588cd4d23f79233a36474f9fe447e910783535b0a9f20171c6d160943b7b0f", "plaintext_sha256": "b2f7635b39953e6cb577e57cac92cf01d8bf6f6350e0b79e5c3de2ac1646b67c"},
+    {"gps_date": "2003-09-25", "file": "igs12374.sp3", "url": "https://garner.ucsd.edu/pub/products/1237/igs12374.sp3.Z", "compressed_sha256": "1598ceb2389f9175f141b6918fc8faa2b98f951ae3bdf7d5f24b0a5cdd5cd37a", "plaintext_sha256": "394fbd53f6a4b3192e2c76ea46a932d8bb4b3132ecaa0f289cd56bd9ca18c3db"},
+    {"gps_date": "2003-09-26", "file": "igs12375.sp3", "url": "https://garner.ucsd.edu/pub/products/1237/igs12375.sp3.Z", "compressed_sha256": "98eb3548088abc2d3344fb2769a092c976df4844dbfff740193531fad218b953", "plaintext_sha256": "3dd6684ec3ed96a36ba7757ed9107a6da834506e634e799247e00bc275b9ddf6"}
+  ]
+}
