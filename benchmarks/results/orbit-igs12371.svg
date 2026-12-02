@@ -1,27 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" role="img" aria-label="Écart orbital TLE contre IGS SP3">
-<rect width="100%" height="100%" fill="white"/>
-<text x="450" y="33" text-anchor="middle" font-size="20" font-family="sans-serif">GPS BIIR-06 : écart TLE–IGS, 22 septembre 2003</text>
-<line x1="85" y1="445.0" x2="870" y2="445.0" stroke="#dde3ea"/>
-<text x="73" y="449.0" text-anchor="end" font-size="13" font-family="sans-serif">0</text>
-<line x1="85" y1="350.0" x2="870" y2="350.0" stroke="#dde3ea"/>
-<text x="73" y="354.0" text-anchor="end" font-size="13" font-family="sans-serif">2</text>
-<line x1="85" y1="255.0" x2="870" y2="255.0" stroke="#dde3ea"/>
-<text x="73" y="259.0" text-anchor="end" font-size="13" font-family="sans-serif">4</text>
-<line x1="85" y1="160.0" x2="870" y2="160.0" stroke="#dde3ea"/>
-<text x="73" y="164.0" text-anchor="end" font-size="13" font-family="sans-serif">6</text>
-<line x1="85" y1="65.0" x2="870" y2="65.0" stroke="#dde3ea"/>
-<text x="73" y="69.0" text-anchor="end" font-size="13" font-family="sans-serif">8</text>
-<line x1="105.1" y1="65" x2="105.1" y2="445" stroke="#eef1f4"/>
-<text x="105.1" y="469" text-anchor="middle" font-size="13" font-family="sans-serif">-12</text>
-<line x1="303.4" y1="65" x2="303.4" y2="445" stroke="#eef1f4"/>
-<text x="303.4" y="469" text-anchor="middle" font-size="13" font-family="sans-serif">-6</text>
-<line x1="501.8" y1="65" x2="501.8" y2="445" stroke="#eef1f4"/>
-<text x="501.8" y="469" text-anchor="middle" font-size="13" font-family="sans-serif">0</text>
-<line x1="700.1" y1="65" x2="700.1" y2="445" stroke="#eef1f4"/>
-<text x="700.1" y="469" text-anchor="middle" font-size="13" font-family="sans-serif">6</text>
-<line x1="501.8" y1="65" x2="501.8" y2="445" stroke="#cf4d31" stroke-dasharray="5,5"/>
-<polyline points="85.0,297.3 93.3,291.5 101.5,288.3 109.8,287.8 118.1,289.8 126.3,293.9 134.6,299.9 142.8,306.8 151.1,313.8 159.4,319.4 167.6,322.2 175.9,320.8 184.2,314.3 192.4,302.7 200.7,286.8 208.9,267.7 217.2,246.5 225.5,224.3 233.7,202.0 242.0,180.3 250.3,159.8 258.5,141.2 266.8,124.9 275.1,111.3 283.3,100.8 291.6,93.7 299.8,90.1 308.1,90.3 316.4,94.1 324.6,101.7 332.9,112.8 341.2,127.3 349.4,144.9 357.7,165.1 365.9,187.6 374.2,211.7 382.5,236.8 390.7,262.0 399.0,286.3 407.3,308.6 415.5,327.0 423.8,339.8 432.1,345.7 440.3,344.7 448.6,338.4 456.8,329.3 465.1,319.5 473.4,310.5 481.6,303.1 489.9,297.9 498.2,295.2 506.4,294.9 514.7,296.9 522.9,300.7 531.2,305.7 539.5,311.0 547.7,315.4 556.0,317.5 564.3,316.1 572.5,310.1 580.8,299.4 589.1,284.4 597.3,266.1 605.6,245.4 613.8,223.4 622.1,200.9 630.4,178.6 638.6,157.2 646.9,137.3 655.2,119.4 663.4,103.9 671.7,91.2 679.9,81.7 688.2,75.5 696.5,72.9 704.7,74.0 713.0,78.9 721.3,87.3 729.5,99.3 737.8,114.7 746.1,133.0 754.3,154.0 762.6,177.2 770.8,202.0 779.1,227.8 787.4,253.8 795.6,279.0 803.9,302.4 812.2,322.3 820.4,337.2 828.7,345.6 836.9,347.0 845.2,342.8 853.5,335.4 861.7,326.8 870.0,318.6" fill="none" stroke="#1c65a5" stroke-width="2.5"/>
-<text x="450" y="502" text-anchor="middle" font-size="15" font-family="sans-serif">Heures depuis l’époque du TLE</text>
-<text transform="translate(23,260.0) rotate(-90)" text-anchor="middle" font-size="15" font-family="sans-serif">Écart de position (km)</text>
-<text x="870" y="52" text-anchor="end" font-size="12" font-family="sans-serif">96 échantillons ; SP3 IGS00 ≈ ITRF2000</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="770" viewBox="0 0 1220 770" role="img" aria-labelledby="title desc">
+<title id="title">Comparaison orbitale TLE et IGS, GPS BIIR-06</title>
+<desc id="desc">Un schéma explique les deux sources de positions. La courbe donne leurs écarts, de deux à huit kilomètres, pour 96 instants du 22 septembre 2003. Aucune heure d’éclipse n’est mesurée ici.</desc>
+<defs><linearGradient id="earth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46b3c8"/><stop offset="1" stop-color="#105b8a"/></linearGradient><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#526579"/></marker></defs>
+<rect width="1220" height="770" fill="#f5f8fc"/>
+<text x="40" y="46" fill="#12263a" font-family="sans-serif" font-size="29" font-weight="700">Deux trajectoires, comparées au même instant</text>
+<text x="40" y="78" fill="#536779" font-family="sans-serif" font-size="17">GPS BIIR-06 · 22 septembre 2003 · 96 positions espacées de 15 minutes</text>
+<rect x="28" y="112" width="390" height="505" rx="18" fill="white" stroke="#d8e2eb"/>
+<text x="50" y="153" fill="#17354e" font-family="sans-serif" font-size="19" font-weight="700">Ce que mesure la courbe</text>
+<rect x="48" y="174" width="155" height="44" rx="10" fill="#e6f0fc"/><text x="126" y="202" text-anchor="middle" fill="#14588d" font-family="sans-serif" font-size="15" font-weight="700">TLE → SGP4</text>
+<rect x="218" y="174" width="170" height="44" rx="10" fill="#e7f4ed"/><text x="303" y="202" text-anchor="middle" fill="#1d6b51" font-family="sans-serif" font-size="15" font-weight="700">IGS → SP3 précis</text>
+<ellipse cx="217" cy="365" rx="143" ry="104" fill="none" stroke="#c5d5e1" stroke-width="2" stroke-dasharray="6 6"/>
+<circle cx="217" cy="365" r="68" fill="url(#earth)"/><path d="M180 333 Q211 320 241 339 Q255 359 229 369 Q198 384 181 366Z" fill="#59b995" opacity=".8"/>
+<text x="217" y="374" text-anchor="middle" fill="white" font-family="sans-serif" font-size="17" font-weight="700">Terre</text>
+<circle cx="334" cy="303" r="10" fill="#2a7bbb" stroke="white" stroke-width="3"/>
+<circle cx="347" cy="292" r="10" fill="#27865d" stroke="white" stroke-width="3"/>
+<line x1="334" y1="303" x2="347" y2="292" stroke="#da703a" stroke-width="3"/>
+<text x="64" y="485" fill="#355367" font-family="sans-serif" font-size="15">Écart = distance entre les deux</text>
+<text x="64" y="507" fill="#355367" font-family="sans-serif" font-size="15">positions à chaque instant.</text>
+<text x="64" y="556" fill="#7b4b2e" font-family="sans-serif" font-size="14">Séparation agrandie pour la lecture.</text>
+<text x="64" y="578" fill="#7b4b2e" font-family="sans-serif" font-size="14">Le dessin n’est pas à l’échelle.</text>
+<rect x="438" y="112" width="750" height="505" rx="18" fill="white" stroke="#d8e2eb"/>
+<text x="458" y="151" fill="#17354e" font-family="sans-serif" font-size="19" font-weight="700">Écart de position selon l’âge du TLE</text>
+<text x="458" y="173" fill="#627688" font-family="sans-serif" font-size="13">Ordonnée : distance TLE–IGS, en km · Abscisse : heures depuis l’époque du TLE</text>
+<line x1="455" y1="555.0" x2="1160" y2="555.0" stroke="#e1e8ef"/>
+<text x="442" y="560.0" text-anchor="end" fill="#526579" font-family="sans-serif" font-size="14">0</text>
+<line x1="455" y1="462.5" x2="1160" y2="462.5" stroke="#e1e8ef"/>
+<text x="442" y="467.5" text-anchor="end" fill="#526579" font-family="sans-serif" font-size="14">2</text>
+<line x1="455" y1="370.0" x2="1160" y2="370.0" stroke="#e1e8ef"/>
+<text x="442" y="375.0" text-anchor="end" fill="#526579" font-family="sans-serif" font-size="14">4</text>
+<line x1="455" y1="277.5" x2="1160" y2="277.5" stroke="#e1e8ef"/>
+<text x="442" y="282.5" text-anchor="end" fill="#526579" font-family="sans-serif" font-size="14">6</text>
+<line x1="455" y1="185.0" x2="1160" y2="185.0" stroke="#e1e8ef"/>
+<text x="442" y="190.0" text-anchor="end" fill="#526579" font-family="sans-serif" font-size="14">8</text>
+<text x="473.1" y="581" text-anchor="middle" fill="#526579" font-family="sans-serif" font-size="14">-12 h</text>
+<text x="651.2" y="581" text-anchor="middle" fill="#526579" font-family="sans-serif" font-size="14">-6 h</text>
+<text x="829.3" y="581" text-anchor="middle" fill="#526579" font-family="sans-serif" font-size="14">+0 h</text>
+<text x="1007.4" y="581" text-anchor="middle" fill="#526579" font-family="sans-serif" font-size="14">+6 h</text>
+<line x1="829.3" y1="185" x2="829.3" y2="555" stroke="#c46641" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="836.3" y="202" fill="#a8492b" font-family="sans-serif" font-size="13">époque du TLE</text>
+<line x1="455" y1="396.0" x2="1160" y2="396.0" stroke="#9466af" stroke-dasharray="4 5"/>
+<polyline points="455.0,411.1 462.4,405.6 469.8,402.5 477.3,401.9 484.7,403.8 492.1,407.9 499.5,413.7 506.9,420.4 514.4,427.2 521.8,432.7 529.2,435.5 536.6,434.1 544.1,427.7 551.5,416.4 558.9,400.9 566.3,382.3 573.7,361.7 581.2,340.1 588.6,318.4 596.0,297.3 603.4,277.3 610.8,259.2 618.3,243.3 625.7,230.1 633.1,219.9 640.5,212.9 647.9,209.5 655.4,209.6 662.8,213.4 670.2,220.7 677.6,231.6 685.1,245.7 692.5,262.8 699.9,282.5 707.3,304.4 714.7,327.8 722.2,352.2 729.6,376.8 737.0,400.5 744.4,422.1 751.8,440.1 759.3,452.6 766.7,458.3 774.1,457.3 781.5,451.2 788.9,442.3 796.4,432.8 803.8,424.0 811.2,416.8 818.6,411.8 826.1,409.1 833.5,408.8 840.9,410.8 848.3,414.5 855.7,419.3 863.2,424.5 870.6,428.8 878.0,430.9 885.4,429.5 892.8,423.6 900.3,413.2 907.7,398.6 915.1,380.8 922.5,360.7 929.9,339.3 937.4,317.3 944.8,295.6 952.2,274.8 959.6,255.4 967.1,237.9 974.5,222.9 981.9,210.5 989.3,201.2 996.7,195.2 1004.2,192.7 1011.6,193.8 1019.0,198.5 1026.4,206.7 1033.8,218.4 1041.3,233.3 1048.7,251.2 1056.1,271.7 1063.5,294.2 1070.9,318.4 1078.4,343.5 1085.8,368.8 1093.2,393.4 1100.6,416.1 1108.1,435.6 1115.5,450.1 1122.9,458.2 1130.3,459.6 1137.7,455.5 1145.2,448.3 1152.6,439.9 1160.0,431.9" fill="none" stroke="#1c65a5" stroke-width="3"/>
+<circle cx="455.0" cy="411.1" r="3" fill="#1c65a5"/>
+<circle cx="499.5" cy="413.7" r="3" fill="#1c65a5"/>
+<circle cx="544.1" cy="427.7" r="3" fill="#1c65a5"/>
+<circle cx="588.6" cy="318.4" r="3" fill="#1c65a5"/>
+<circle cx="633.1" cy="219.9" r="3" fill="#1c65a5"/>
+<circle cx="677.6" cy="231.6" r="3" fill="#1c65a5"/>
+<circle cx="722.2" cy="352.2" r="3" fill="#1c65a5"/>
+<circle cx="766.7" cy="458.3" r="3" fill="#1c65a5"/>
+<circle cx="811.2" cy="416.8" r="3" fill="#1c65a5"/>
+<circle cx="855.7" cy="419.3" r="3" fill="#1c65a5"/>
+<circle cx="900.3" cy="413.2" r="3" fill="#1c65a5"/>
+<circle cx="944.8" cy="295.6" r="3" fill="#1c65a5"/>
+<circle cx="989.3" cy="201.2" r="3" fill="#1c65a5"/>
+<circle cx="1033.8" cy="218.4" r="3" fill="#1c65a5"/>
+<circle cx="1078.4" cy="343.5" r="3" fill="#1c65a5"/>
+<circle cx="1122.9" cy="458.2" r="3" fill="#1c65a5"/>
+<rect x="42" y="642" width="356" height="80" rx="13" fill="#eaf2fa"/>
+<text x="60" y="669" fill="#294358" font-family="sans-serif" font-size="14">Ce pilote mesure la trajectoire.</text>
+<text x="60" y="693" fill="#294358" font-family="sans-serif" font-size="14">Les horaires d’éclipse restent à valider.</text>
+<rect x="430" y="642" width="228" height="80" rx="13" fill="white" stroke="#d8e2eb"/>
+<text x="448" y="670" fill="#627688" font-family="sans-serif" font-size="13" font-weight="700">MÉDIANE</text>
+<text x="448" y="703" fill="#76539a" font-family="sans-serif" font-size="28" font-weight="700">3.44 km</text>
+<rect x="680" y="642" width="228" height="80" rx="13" fill="white" stroke="#d8e2eb"/>
+<text x="698" y="670" fill="#627688" font-family="sans-serif" font-size="13" font-weight="700">P95</text>
+<text x="698" y="703" fill="#1c65a5" font-family="sans-serif" font-size="28" font-weight="700">7.65 km</text>
+<rect x="930" y="642" width="228" height="80" rx="13" fill="white" stroke="#d8e2eb"/>
+<text x="948" y="670" fill="#627688" font-family="sans-serif" font-size="13" font-weight="700">MAXIMUM</text>
+<text x="948" y="703" fill="#c35f3a" font-family="sans-serif" font-size="28" font-weight="700">7.83 km</text>
 </svg>

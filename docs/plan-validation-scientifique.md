@@ -44,9 +44,15 @@ Une première comparaison des positions est exécutée **sans SPICE ni noyau de 
 | Maximum | 7 832,723 m |
 | Échantillon le plus proche de l'époque du TLE | 3 154,034 m, à −0,109 h |
 
-Les [96 écarts CSV](../benchmarks/results/orbit-igs12371.csv), le [résumé avec sommes de contrôle](../benchmarks/results/orbit-igs12371-summary.json) et la [courbe](../benchmarks/results/orbit-igs12371.svg) sont versionnés. Reproduction : `./mvnw -o -B -ntp -Dtest=Sp3OrbitBenchmarkTest test`, puis copier `target/benchmark-orbit-igs12371.csv` dans `benchmarks/results/orbit-igs12371.csv` et exécuter `python3 benchmarks/plot_orbit_pilot.py`. Ce résultat porte sur **un satellite et un jour** ; il mesure un écart orbital et ne donne aucun écart d'heure d'éclipse.
+Les [96 écarts CSV](../benchmarks/results/orbit-igs12371.csv), le [résumé avec sommes de contrôle](../benchmarks/results/orbit-igs12371-summary.json) et la figure explicative sont versionnés.
+
+![Comparaison illustrée des deux trajectoires et courbe des écarts mesurés](../benchmarks/results/orbit-igs12371.svg) Reproduction : `./mvnw -o -B -ntp -Dtest=Sp3OrbitBenchmarkTest test`, puis copier `target/benchmark-orbit-igs12371.csv` dans `benchmarks/results/orbit-igs12371.csv` et exécuter `python3 benchmarks/plot_orbit_pilot.py`. Ce résultat porte sur **un satellite et un jour** ; il mesure un écart orbital et ne donne aucun écart d'heure d'éclipse.
 
 ### Phase 2 — Vérification géométrique à trajectoire identique
+
+Le schéma ci-dessous montre l’entrée et la sortie de l’ombre totale. Il explique la géométrie à tester ; il ne représente aucune mesure d’horaire déjà obtenue.
+
+![Schéma Terre–Soleil–satellite montrant ombre totale, pénombre et frontières d’éclipse](../benchmarks/figures/eclipses-schema.svg)
 
 Exporter la trajectoire Orekit en états datés puis construire une éphéméride SPICE à partir de ces **mêmes états**. Comparer `GFOCLT FULL` aux instants d'entrée/sortie du service, avec même ellipsoïde terrestre, même rayon solaire, mêmes positions du Soleil, mêmes conventions de correction de lumière et même fenêtre. Répéter l'interpolation de trajectoire à 60, 30 et 15 secondes et les paramètres de recherche d'événements jusqu'à convergence. Faire une seconde comparaison avec les éphémérides solaires SPICE pour mesurer l'effet de ce choix de source.
 
