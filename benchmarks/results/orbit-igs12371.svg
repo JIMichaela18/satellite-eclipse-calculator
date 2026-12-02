@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1220" height="770" viewBox="0 0 1220 770" role="img" aria-labelledby="title desc">
-<title id="title">Comparaison orbitale TLE et IGS, GPS BIIR-06</title>
-<desc id="desc">Un schéma explique les deux sources de positions. La courbe donne leurs écarts, de deux à huit kilomètres, pour 96 instants du 22 septembre 2003. Aucune heure d’éclipse n’est mesurée ici.</desc>
+<title id="title">TLE and IGS orbit comparison, GPS BIIR-06</title>
+<desc id="desc">Two position sources are compared at the same time. The measured position differences range from two to eight kilometers over 96 samples on 22 September 2003. Eclipse times have not been measured.</desc>
 <defs><linearGradient id="earth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46b3c8"/><stop offset="1" stop-color="#105b8a"/></linearGradient><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#526579"/></marker></defs>
 <rect width="1220" height="770" fill="#f5f8fc"/>
-<text x="40" y="46" fill="#12263a" font-family="sans-serif" font-size="29" font-weight="700">Deux trajectoires, comparées au même instant</text>
-<text x="40" y="78" fill="#536779" font-family="sans-serif" font-size="17">GPS BIIR-06 · 22 septembre 2003 · 96 positions espacées de 15 minutes</text>
+<text x="40" y="46" fill="#12263a" font-family="sans-serif" font-size="29" font-weight="700">Two orbits, compared at the same time</text>
+<text x="40" y="78" fill="#536779" font-family="sans-serif" font-size="17">GPS BIIR-06 · 22 September 2003 · 96 positions at 15-minute intervals</text>
 <rect x="28" y="112" width="390" height="505" rx="18" fill="white" stroke="#d8e2eb"/>
-<text x="50" y="153" fill="#17354e" font-family="sans-serif" font-size="19" font-weight="700">Ce que mesure la courbe</text>
+<text x="50" y="153" fill="#17354e" font-family="sans-serif" font-size="19" font-weight="700">What the curve measures</text>
 <rect x="48" y="174" width="155" height="44" rx="10" fill="#e6f0fc"/><text x="126" y="202" text-anchor="middle" fill="#14588d" font-family="sans-serif" font-size="15" font-weight="700">TLE → SGP4</text>
-<rect x="218" y="174" width="170" height="44" rx="10" fill="#e7f4ed"/><text x="303" y="202" text-anchor="middle" fill="#1d6b51" font-family="sans-serif" font-size="15" font-weight="700">IGS → SP3 précis</text>
+<rect x="218" y="174" width="170" height="44" rx="10" fill="#e7f4ed"/><text x="303" y="202" text-anchor="middle" fill="#1d6b51" font-family="sans-serif" font-size="15" font-weight="700">IGS → precise SP3</text>
 <ellipse cx="217" cy="365" rx="143" ry="104" fill="none" stroke="#c5d5e1" stroke-width="2" stroke-dasharray="6 6"/>
 <circle cx="217" cy="365" r="68" fill="url(#earth)"/><path d="M180 333 Q211 320 241 339 Q255 359 229 369 Q198 384 181 366Z" fill="#59b995" opacity=".8"/>
-<text x="217" y="374" text-anchor="middle" fill="white" font-family="sans-serif" font-size="17" font-weight="700">Terre</text>
+<text x="217" y="374" text-anchor="middle" fill="white" font-family="sans-serif" font-size="17" font-weight="700">Earth</text>
 <circle cx="334" cy="303" r="10" fill="#2a7bbb" stroke="white" stroke-width="3"/>
 <circle cx="347" cy="292" r="10" fill="#27865d" stroke="white" stroke-width="3"/>
 <line x1="334" y1="303" x2="347" y2="292" stroke="#da703a" stroke-width="3"/>
-<text x="64" y="485" fill="#355367" font-family="sans-serif" font-size="15">Écart = distance entre les deux</text>
-<text x="64" y="507" fill="#355367" font-family="sans-serif" font-size="15">positions à chaque instant.</text>
-<text x="64" y="556" fill="#7b4b2e" font-family="sans-serif" font-size="14">Séparation agrandie pour la lecture.</text>
-<text x="64" y="578" fill="#7b4b2e" font-family="sans-serif" font-size="14">Le dessin n’est pas à l’échelle.</text>
+<text x="64" y="485" fill="#355367" font-family="sans-serif" font-size="15">Difference = distance between</text>
+<text x="64" y="507" fill="#355367" font-family="sans-serif" font-size="15">positions at each instant.</text>
+<text x="64" y="556" fill="#7b4b2e" font-family="sans-serif" font-size="14">Separation enlarged for clarity.</text>
+<text x="64" y="578" fill="#7b4b2e" font-family="sans-serif" font-size="14">Drawing is not to scale.</text>
 <rect x="438" y="112" width="750" height="505" rx="18" fill="white" stroke="#d8e2eb"/>
-<text x="458" y="151" fill="#17354e" font-family="sans-serif" font-size="19" font-weight="700">Écart de position selon l’âge du TLE</text>
-<text x="458" y="173" fill="#627688" font-family="sans-serif" font-size="13">Ordonnée : distance TLE–IGS, en km · Abscisse : heures depuis l’époque du TLE</text>
+<text x="458" y="151" fill="#17354e" font-family="sans-serif" font-size="19" font-weight="700">Position difference vs TLE age</text>
+<text x="458" y="173" fill="#627688" font-family="sans-serif" font-size="13">Vertical: TLE–IGS distance in km · Horizontal: hours from TLE epoch</text>
 <line x1="455" y1="555.0" x2="1160" y2="555.0" stroke="#e1e8ef"/>
 <text x="442" y="560.0" text-anchor="end" fill="#526579" font-family="sans-serif" font-size="14">0</text>
 <line x1="455" y1="462.5" x2="1160" y2="462.5" stroke="#e1e8ef"/>
@@ -37,7 +37,7 @@
 <text x="829.3" y="581" text-anchor="middle" fill="#526579" font-family="sans-serif" font-size="14">+0 h</text>
 <text x="1007.4" y="581" text-anchor="middle" fill="#526579" font-family="sans-serif" font-size="14">+6 h</text>
 <line x1="829.3" y1="185" x2="829.3" y2="555" stroke="#c46641" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="836.3" y="202" fill="#a8492b" font-family="sans-serif" font-size="13">époque du TLE</text>
+<text x="836.3" y="202" fill="#a8492b" font-family="sans-serif" font-size="13">TLE epoch</text>
 <line x1="455" y1="396.0" x2="1160" y2="396.0" stroke="#9466af" stroke-dasharray="4 5"/>
 <polyline points="455.0,411.1 462.4,405.6 469.8,402.5 477.3,401.9 484.7,403.8 492.1,407.9 499.5,413.7 506.9,420.4 514.4,427.2 521.8,432.7 529.2,435.5 536.6,434.1 544.1,427.7 551.5,416.4 558.9,400.9 566.3,382.3 573.7,361.7 581.2,340.1 588.6,318.4 596.0,297.3 603.4,277.3 610.8,259.2 618.3,243.3 625.7,230.1 633.1,219.9 640.5,212.9 647.9,209.5 655.4,209.6 662.8,213.4 670.2,220.7 677.6,231.6 685.1,245.7 692.5,262.8 699.9,282.5 707.3,304.4 714.7,327.8 722.2,352.2 729.6,376.8 737.0,400.5 744.4,422.1 751.8,440.1 759.3,452.6 766.7,458.3 774.1,457.3 781.5,451.2 788.9,442.3 796.4,432.8 803.8,424.0 811.2,416.8 818.6,411.8 826.1,409.1 833.5,408.8 840.9,410.8 848.3,414.5 855.7,419.3 863.2,424.5 870.6,428.8 878.0,430.9 885.4,429.5 892.8,423.6 900.3,413.2 907.7,398.6 915.1,380.8 922.5,360.7 929.9,339.3 937.4,317.3 944.8,295.6 952.2,274.8 959.6,255.4 967.1,237.9 974.5,222.9 981.9,210.5 989.3,201.2 996.7,195.2 1004.2,192.7 1011.6,193.8 1019.0,198.5 1026.4,206.7 1033.8,218.4 1041.3,233.3 1048.7,251.2 1056.1,271.7 1063.5,294.2 1070.9,318.4 1078.4,343.5 1085.8,368.8 1093.2,393.4 1100.6,416.1 1108.1,435.6 1115.5,450.1 1122.9,458.2 1130.3,459.6 1137.7,455.5 1145.2,448.3 1152.6,439.9 1160.0,431.9" fill="none" stroke="#1c65a5" stroke-width="3"/>
 <circle cx="455.0" cy="411.1" r="3" fill="#1c65a5"/>
@@ -57,10 +57,10 @@
 <circle cx="1078.4" cy="343.5" r="3" fill="#1c65a5"/>
 <circle cx="1122.9" cy="458.2" r="3" fill="#1c65a5"/>
 <rect x="42" y="642" width="356" height="80" rx="13" fill="#eaf2fa"/>
-<text x="60" y="669" fill="#294358" font-family="sans-serif" font-size="14">Ce pilote mesure la trajectoire.</text>
-<text x="60" y="693" fill="#294358" font-family="sans-serif" font-size="14">Les horaires d’éclipse restent à valider.</text>
+<text x="60" y="669" fill="#294358" font-family="sans-serif" font-size="14">This pilot measures orbital positions.</text>
+<text x="60" y="693" fill="#294358" font-family="sans-serif" font-size="14">Eclipse timings still need validation.</text>
 <rect x="430" y="642" width="228" height="80" rx="13" fill="white" stroke="#d8e2eb"/>
-<text x="448" y="670" fill="#627688" font-family="sans-serif" font-size="13" font-weight="700">MÉDIANE</text>
+<text x="448" y="670" fill="#627688" font-family="sans-serif" font-size="13" font-weight="700">MEDIAN</text>
 <text x="448" y="703" fill="#76539a" font-family="sans-serif" font-size="28" font-weight="700">3.44 km</text>
 <rect x="680" y="642" width="228" height="80" rx="13" fill="white" stroke="#d8e2eb"/>
 <text x="698" y="670" fill="#627688" font-family="sans-serif" font-size="13" font-weight="700">P95</text>

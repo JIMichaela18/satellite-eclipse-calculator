@@ -1,82 +1,39 @@
-# Calculateur de Périodes d'Eclipse Satellite
+# Satellite Eclipse Calculator
 
-Ce projet est un microservice Spring Boot qui utilise la bibliothèque Orekit pour calculer les périodes d'éclipse d'un satellite à partir de ses données TLE (Two-Line Element set). Il est conçu pour s'intégrer avec le simulateur de batterie satellite existant.
+A Java 17 and Spring Boot service that computes when a satellite enters and leaves **Earth's umbra** using a two-line element set (TLE) and Orekit. It can supply eclipse intervals to a satellite battery simulation. The service reports the portion of each eclipse inside the requested time window.
 
-## Fonctionnalités
+![Sun, Earth, the satellite orbit, and the umbra and penumbra; schematic, not to scale](benchmarks/figures/eclipses-schema.svg)
 
-- Détection événementielle des périodes d'éclipse (entrée et sortie d'ombre)
-- Utilisation des TLE pour la propagation d'orbite
-- Intégration avec les API REST du simulateur de batterie
-- Données Orekit versionnées et vérifiées avant le démarrage du service
+*The diagram explains the geometry. The API currently reports the **umbra**; penumbra is shown for context and is not included in its response.*
 
-## Prérequis
+## Run locally
 
-- Java 17
-- Maven 3.6+
-- Jeu de données `orekit-data-master/` fourni dans le dépôt ; accès Internet pour la première installation des dépendances Maven
+You need Java 17. The Maven wrapper is included; its first run may download Maven and dependencies. From the repository root:
 
-## Installation et Démarrage
-
-1. Cloner le dépôt
 ```bash
-git clone --branch work/satellite-eclipse https://github.com/MdialloC19/satellite-eclipse-calculator.git
+git clone --branch validation/scientific-benchmarks https://github.com/MdialloC19/satellite-eclipse-calculator.git
 cd satellite-eclipse-calculator
-```
-
-2. Compiler le projet
-```bash
-./mvnw verify
-```
-
-3. Exécuter l'application
-```bash
+./mvnw -B -ntp verify
 ./mvnw spring-boot:run
 ```
 
-4. Pour exécuter avec l'exemple
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=example
-```
+The API listens on port `8081` under `/satellite-eclipse`. To run the bundled example instead of the server, use `./mvnw spring-boot:run -Dspring-boot.run.profiles=example`.
 
-## Données Orekit
-
-Depuis la racine du dépôt, le démarrage utilise le jeu versionné dans `orekit-data-master/`. Il contient `tai-utc.dat` pour UTC/TAI, `finals2000A.all` pour l’orientation terrestre, `itrf-versions.conf` pour le repère des EOP et `lnxp1990.430` pour les éphémérides JPL. Le chargeur lit les formats reconnus par Orekit, vérifie la continuité des EOP quotidiennes et calcule une transformation terrestre ainsi que la position du Soleil à une date de contrôle. La configuration ITRF est obligatoire, pour ne pas dépendre d’une ancienne correspondance embarquée dans la bibliothèque.
-
-Les EOP et la configuration ITRF ont été actualisées depuis les sources officielles IERS/Orekit ; le fichier UTC/TAI a été revérifié auprès de l’USNO. Les URLs, la date de récupération et les empreintes SHA-256 sont dans [`orekit-data-manifest.json`](orekit-data-manifest.json). Le binaire JPL existant est conservé et identifié séparément ; les autres ressources historiques du répertoire ne sont pas utilisées par ce service.
-
-Le fichier IERS récupéré le 2 décembre 2026 contient des mesures UT1 jusqu’au 26 novembre 2026 et des prévisions ensuite. Les champs n’ont pas tous le même horizon : les corrections de nutation s’arrêtent le **15 février 2027**, avant les prévisions UT1 et de mouvement du pôle. Pour ce snapshot, la couverture EOP autorisée est donc **1973-01-02T00:00:00Z à 2027-02-15T00:00:00Z**, bornes incluses. Les éphémérides solaires doivent aussi couvrir la fenêtre choisie.
-
-Les lignes finales contenant seulement une date et les prévisions incomplètes sont exclues de la couverture autorisée : Orekit 11 peut les charger en remplaçant les champs absents par zéro. Le service exige la présence de mouvement du pôle, UT1 et corrections de nutation, avec un historique quotidien continu. Les lignes incomplètes sont aussi retirées de l’historique des repères IERS 2003/2010, afin de ne pas influencer l’interpolation près de la dernière date valide. Les fichiers configurés doivent conserver le chemin `Earth-Orientation-Parameters/IAU-2000/finals2000A.all` du jeu fourni. Les prévisions et la réussite des tests ne valent pas validation indépendante de précision scientifique.
-
-| Propriété Spring | Variable d’environnement | Valeur par défaut |
-| --- | --- | --- |
-| `orekit.data.path` | `OREKIT_DATA_PATH` | `orekit-data-master` |
-| `orekit.data.validation-date` | `OREKIT_DATA_VALIDATION_DATE` | `2000-01-01T12:00:00Z` |
-
-Le chemin relatif est résolu depuis le répertoire courant. Pour lancer le JAR depuis un autre emplacement, fournir un chemin absolu vers les données :
+The default Orekit data path is relative to the **current working directory**. When starting the packaged JAR elsewhere, set an absolute path:
 
 ```bash
-OREKIT_DATA_PATH=/chemin/absolu/orekit-data-master java -jar target/satellite-eclipse-calculator-0.0.1-SNAPSHOT.jar
+OREKIT_DATA_PATH=/absolute/path/to/orekit-data-master \
+  java -jar target/satellite-eclipse-calculator-0.0.1-SNAPSHOT.jar
 ```
 
-La date de contrôle doit être couverte par les EOP et les éphémérides du jeu choisi. Elle teste une lecture et un calcul réels au démarrage, sans prouver à elle seule la fraîcheur des fichiers. Pour un jeu limité à une autre période, régler `OREKIT_DATA_VALIDATION_DATE` sur un instant de cette période.
+## Calculate eclipses
 
-Chaque requête vérifie ensuite sa propre fenêtre : `startDate` et `endDate` doivent rester dans les bornes EOP, bornes incluses. Un dépassement d’une nanoseconde est refusé. La position du Soleil est vérifiée aux deux extrémités ; toute absence de données d’éphémérides détectée pendant la propagation interrompt également le calcul, sans résultat partiel. Une période non couverte renvoie `400` avec un message public ; une donnée corrompue ou une erreur interne conserve une réponse `500` sans détails internes.
+`POST /satellite-eclipse/api/eclipse/calculate` accepts a TLE and a UTC time window. This frozen ISS example stays close to the TLE's epoch in March 2022:
 
-Un dossier absent, incomplet ou des données illisibles font échouer le démarrage avec le chemin et le composant en cause dans les journaux. Les données sont chargées dans un contexte propre au service, réutilisé ensuite pour les calculs. Le démarrage utilise uniquement le répertoire configuré : le téléchargement implicite et la génération de fichiers approximatifs ont été supprimés.
-
-Pour installer un autre jeu, le préparer hors du service depuis une source de confiance telle que le [dépôt de données Orekit](https://gitlab.orekit.org/orekit/orekit-data), conserver les fichiers officiels, leur configuration ITRF et leurs formats, puis configurer son chemin et sa date de contrôle. Vérifier les empreintes, actualiser le manifeste et lancer les tests avant utilisation. Redémarrer le service après remplacement. Aucune mise à jour réseau n’est faite au démarrage. Une utilisation opérationnelle demande des données régulièrement actualisées et une validation adaptée au besoin.
-
-## Utilisation
-
-### API REST
-
-L'API expose un endpoint principal pour le calcul des périodes d'éclipse:
-
-**POST** `/satellite-eclipse/api/eclipse/calculate`
-
-Exemple historique reproductible, proche de l’époque du TLE de mars 2022 :
-```json
+```bash
+curl --fail-with-body -sS http://localhost:8081/satellite-eclipse/api/eclipse/calculate \
+  -H 'Content-Type: application/json' \
+  --data-binary @- <<'JSON'
 {
   "tle": {
     "satelliteName": "Historical ISS example",
@@ -87,9 +44,11 @@ Exemple historique reproductible, proche de l’époque du TLE de mars 2022 :
   "endDate": "2022-03-26T04:00:00Z",
   "stepInSeconds": 60
 }
+JSON
 ```
 
-Réponse obtenue avec le JAR et le snapshot de données versionné :
+With the committed data snapshot, the packaged JAR returned:
+
 ```json
 [
   {
@@ -113,105 +72,64 @@ Réponse obtenue avec le JAR et le snapshot de données versionné :
 ]
 ```
 
-### Validation et limites de calcul
+The last interval ends at the requested `endDate`: that is a **clipped window boundary**, not necessarily the physical shadow exit. An interval already in progress at `startDate` is clipped in the same way. `durationMinutes` describes only the returned portion and retains fractional seconds.
 
-Le service vérifie la requête avant toute propagation, y compris lorsqu’il est appelé directement en Java :
+### Input rules and limits
 
-- `tle`, `startDate` et `endDate` sont obligatoires. Les deux lignes TLE doivent avoir le format de 69 caractères, des sommes de contrôle correctes et le même identifiant de satellite. Les paramètres de base sont vérifiés : mouvement moyen positif, inclinaison entre 0 et 180 degrés et excentricité entre 0 inclus et 1 exclu.
-- Les dates sont des chaînes ISO-8601 représentant des instants. `startDate` doit précéder `endDate`. Les timestamps numériques et le libellé explicite d’une seconde intercalaire (`23:59:60`) sont refusés, car `java.time.Instant` ne conserve pas ce libellé. Une fenêtre traversant une seconde intercalaire reste prise en charge : les limites temporelles sont calculées avec Orekit.
-- `stepInSeconds` est un entier JSON strictement positif. Son omission conserve la valeur par défaut de 60 ; `null`, les nombres décimaux et les chaînes de caractères sont refusés.
-- `satelliteName` est facultatif. S’il est présent, il est limité à 128 caractères sans caractères de contrôle.
-- La fenêtre doit être couverte par les EOP et les éphémérides, et respecter les limites configurées ci-dessous.
+The service validates requests before propagation, including when called directly from Java:
 
-| Propriété Spring | Variable d’environnement | Valeur par défaut |
+- `tle`, `startDate`, and `endDate` are required. Both TLE lines must be 69 characters long, have valid checksums, and identify the same satellite. Basic orbital fields are checked: positive mean motion, inclination from 0 to 180 degrees, and eccentricity from 0 inclusive to 1 exclusive.
+- Dates must be ISO 8601 instant strings with `startDate` before `endDate`. Numeric timestamps and explicit `23:59:60` labels are rejected because `java.time.Instant` does not preserve that label. A window that crosses a leap second is supported and timed with Orekit.
+- `stepInSeconds` must be a positive JSON integer. If omitted it defaults to `60`; `null`, decimals, and strings are rejected. This is a fixed-step sampling setting and a resource-budget input. It **does not set the event detector's timing accuracy**.
+- `satelliteName` is optional and limited to 128 characters without control characters.
+
+| Spring property | Environment variable | Default |
+| --- | --- | ---: |
+| `eclipse.limits.max-duration-days` | `ECLIPSE_MAX_DURATION_DAYS` | 7 |
+| `eclipse.limits.max-samples` | `ECLIPSE_MAX_SAMPLES` | 100,000 |
+| `eclipse.limits.max-tle-offset-days` | `ECLIPSE_MAX_TLE_OFFSET_DAYS` | 14 |
+
+All three limits must be positive integers or startup fails. Duration is measured in SI seconds, including leap seconds. The sample budget counts `ceil(duration_seconds / stepInSeconds) + 1` points, including the first point. Both ends of the window must be within 14 × 24 hours of the TLE epoch by default. **That limit is an API policy, not a guarantee of orbital accuracy for 14 days.** Historical TLEs can be used for historical windows near their epochs.
+
+Invalid JSON, invalid TLEs, exceeded limits, and unsupported dates return HTTP `400` with a public `error` field. Internal failures return HTTP `500` with a generic error and a `requestId` for server logs; internal paths and stack traces are not sent to clients. Public error text is currently in French.
+
+## Orekit data and coverage
+
+The repository includes the Orekit data needed by this service: `tai-utc.dat` for time scales, `finals2000A.all` for Earth orientation, `itrf-versions.conf` for ITRF definitions, and the existing JPL `lnxp1990.430` solar ephemeris. The [data manifest](orekit-data-manifest.json) records official sources, retrieval information, byte counts, and SHA-256 checksums. The JPL binary is identified as retained legacy data rather than a newly downloaded file.
+
+The IERS snapshot fetched on 2 December 2026 has observed UT1 values through 26 November 2026 and later predictions. Nutation corrections end sooner than the pole and UT1 predictions. The service therefore accepts requests only from **1973-01-02T00:00:00Z through 2027-02-15T00:00:00Z, inclusive**, subject also to solar ephemeris availability. The last bound is **midnight at the start of 15 February**, not the whole day.
+
+Orekit 11 can load trailing IERS rows with missing corrections as zeros. The loader rejects incomplete rows as coverage and removes them from the Earth-frame histories so they cannot influence interpolation near the boundary. It also checks daily continuity and the presence of the ITRF configuration. Each request is checked against coverage and solar positions; out-of-range data produce a safe client error instead of a partial result. Missing, unreadable, or inconsistent data fail startup with details in server logs.
+
+| Spring property | Environment variable | Default |
 | --- | --- | --- |
-| `eclipse.limits.max-duration-days` | `ECLIPSE_MAX_DURATION_DAYS` | `7` |
-| `eclipse.limits.max-samples` | `ECLIPSE_MAX_SAMPLES` | `100000` |
-| `eclipse.limits.max-tle-offset-days` | `ECLIPSE_MAX_TLE_OFFSET_DAYS` | `14` |
+| `orekit.data.path` | `OREKIT_DATA_PATH` | `orekit-data-master` |
+| `orekit.data.validation-date` | `OREKIT_DATA_VALIDATION_DATE` | `2000-01-01T12:00:00Z` |
 
-Ces valeurs doivent être des entiers strictement positifs, sinon le démarrage échoue. La durée maximale vaut 7 × 24 heures par défaut ; le calcul en secondes SI inclut les secondes intercalaires. Le budget de points est borné par `ceil(durée_en_secondes / stepInSeconds) + 1`, point initial compris. Le pas concerne l’échantillonnage fixe de propagation ; il ne définit pas la précision ni l’intervalle de vérification du détecteur d’éclipses.
+The validation date is a startup probe and must be covered by the selected dataset. It proves that representative data can be read, **not** that the dataset is current. To use another trusted Orekit dataset, preserve its official formats and `Earth-Orientation-Parameters/IAU-2000/finals2000A.all` layout, verify its provenance and checksums, set its path and a covered validation date, rerun the tests, and restart. Startup never downloads or fabricates data.
 
-Les deux extrémités de la fenêtre doivent rester à au plus 14 × 24 heures de l’époque du TLE par défaut. C’est une politique configurable de l’API, **pas une garantie de précision orbitale sur 14 jours**. Un TLE historique peut être utilisé pour une fenêtre historique proche de son époque. L’exemple fourni ne réutilise donc pas des éléments de 2022 pour calculer l’orbite actuelle.
+## Scientific validation
 
-### Éclipses aux limites de la fenêtre
+The software test suite covers HTTP errors, TLE and date validation, data coverage, complete and clipped eclipses, and startup failures. The validation branch also contains an initial **orbital** comparison against an independent [IGS final SP3 orbit](https://garner.ucsd.edu/pub/products/1237/igs12371.sp3.Z): 96 GPS BIIR-06 positions on 22 September 2003. The TLE-derived positions differ from the SP3 positions by **3.44 km at the median**, **7.65 km at the 95th percentile**, and **7.83 km at the maximum**. This is one satellite on one day, with the SP3 `IGS00` frame interpreted as ITRF2000; confirm the frame transformation before claiming metre-level accuracy. These figures are **position differences, not eclipse timing errors**.
 
-La réponse conserve uniquement la partie de chaque éclipse située entre `startDate` et `endDate`. Si le satellite est déjà dans l’ombre au début, `entryTime` vaut `startDate`. S’il est encore dans l’ombre à la fin, `exitTime` vaut `endDate`. Ces bornes peuvent donc être des limites de calcul, sans être les instants physiques d’entrée ou de sortie d’ombre. `durationMinutes` mesure cette portion et conserve les fractions de seconde. La détection concerne l’ombre totale (`umbra`).
+![Measured TLE–IGS position difference over time](benchmarks/results/orbit-igs12371.svg)
 
-### Réponses d’erreur
+The second curve shows how the 96 differences are distributed. A value of 95% at 7.65 km means 95% of the sampled position differences are at or below that threshold; it does not mean 95% eclipse timing accuracy.
 
-Les entrées invalides, les limites dépassées et les périodes non couvertes renvoient `400` avec un champ `error` public. Un JSON illisible ou des types incorrects renvoient également `400`, sans recopier la valeur reçue ni les détails du parseur. Une erreur interne renvoie `500` avec un message générique et un `requestId` à retrouver dans les journaux du serveur ; ni les traces Java, ni les chemins de fichiers, ni le message interne ne sont envoyés au client.
+![Cumulative distribution of measured position differences](benchmarks/results/orbit-igs12371-cdf.svg)
 
-### Intégration avec le Simulateur de Batterie
+The [scientific validation plan](docs/plan-validation-scientifique.md) specifies how to compare the same trajectory with NASA/JPL SPICE, then compare eclipse boundaries against precise orbits. **Independent entry/exit timing errors have not yet been measured.** The [reference manifest](benchmarks/reference-manifest.json), [CSV](benchmarks/results/orbit-igs12371.csv), and [summary](benchmarks/results/orbit-igs12371-summary.json) pin the pilot inputs and results.
 
-Pour intégrer ce service avec le simulateur de batterie satellite existant:
-
-1. Utilisez le client HTTP de Spring pour appeler l'API depuis le simulateur principal
-2. Utilisez les périodes d'éclipse pour moduler la charge solaire dans la simulation
-3. Synchronisez les périodes d'éclipse avec les cycles charge/décharge de la batterie
-
-Exemple d'intégration:
-```java
-@Service
-public class BatterySimulationService {
-    
-    private final RestTemplate restTemplate;
-    private final String eclipseServiceUrl = "http://localhost:8081/satellite-eclipse/api/eclipse/calculate";
-    
-    // ...
-    
-    public SimulationResult simulateBatteryWithEclipses(SimulationParameters params) {
-        // Préparer la requête TLE
-        EclipseRequest eclipseRequest = new EclipseRequest(
-            params.getTleData(),
-            params.getStartTime(),
-            params.getEndTime(),
-            params.getSimulationStepSeconds()
-        );
-        
-        // Appeler le service d'éclipse
-        EclipsePeriod[] eclipsePeriods = restTemplate.postForObject(
-            eclipseServiceUrl, 
-            eclipseRequest, 
-            EclipsePeriod[].class);
-        
-        // Utiliser les périodes d'éclipse pour la simulation de batterie
-        // ...
-        
-        return results;
-    }
-}
-```
-
-## Structure du Projet
-
-- `model` - Classes de modèle (TLE, périodes d'éclipse)
-- `service` - Services de calcul et utilitaires Orekit
-- `controller` - API REST
-- `examples` - Exemples d'utilisation
-
-## Personnalisation
-
-Le service peut être configuré via le fichier `application.properties`:
-
-```properties
-# Port du serveur (modifiez au besoin pour éviter les conflits)
-server.port=8081
-
-# Chemin des données Orekit
-orekit.data.path=orekit-data-master
-orekit.data.validation-date=2000-01-01T12:00:00Z
-```
-
-## Dépannage
-
-Si le démarrage échoue, vérifier le chemin affiché et le composant indiqué : UTC, EOP ou éphémérides solaires JPL. Installer un jeu officiel complet, vérifier sa couverture à la date de contrôle et redémarrer. Les fichiers vides ou simplifiés ne remplacent pas les données officielles. Voir le [guide des erreurs](docs/erreurs_connues.md).
-
-## Vérification locale
+Reproduce the orbital pilot and both figures from the repository root:
 
 ```bash
-./mvnw -B -ntp verify
+./mvnw -B -ntp -Dtest=Sp3OrbitBenchmarkTest test
+cp target/benchmark-orbit-igs12371.csv benchmarks/results/orbit-igs12371.csv
+python3 benchmarks/plot_orbit_pilot.py
 ```
 
-Les tests utilisent les données Orekit versionnées dans le dépôt et un TLE figé de mars 2022, évalué près de son époque. Ils vérifient les erreurs HTTP, les éclipses complètes, les fenêtres tronquées et les fenêtres entièrement dans l’ombre ou au soleil. Le chargement est identique avec ou sans profil de test. Des tests dédiés couvrent les répertoires absents, les données manquantes/corrompues, les éphémérides tronquées, les paramètres Spring et l’isolation des contextes.
+## Integration and project status
 
-Ces tests contrôlent la cohérence des intervalles avec Orekit ; ils ne constituent pas une validation indépendante de la précision orbitale. La validation complète des TLE, la fraîcheur des données et les limites de charge restent à renforcer avant une utilisation opérationnelle.
+A battery simulator can call the endpoint for a satellite and time window, then use the returned umbra intervals to set solar input during that window. Consumers should treat clipped endpoints as window boundaries and handle HTTP `400` before using a result. The application currently uses an in-memory H2 database and enables the H2 console; its deployment configuration needs review before production use.
+
+For startup failures, check the server log for the missing UTC, EOP, ITRF, or JPL component and verify `OREKIT_DATA_PATH` and `OREKIT_DATA_VALIDATION_DATE`. See the [existing troubleshooting notes (French)](docs/erreurs_connues.md).

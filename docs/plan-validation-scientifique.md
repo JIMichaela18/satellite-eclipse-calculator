@@ -46,7 +46,11 @@ Une première comparaison des positions est exécutée **sans SPICE ni noyau de 
 
 Les [96 écarts CSV](../benchmarks/results/orbit-igs12371.csv), le [résumé avec sommes de contrôle](../benchmarks/results/orbit-igs12371-summary.json) et la figure explicative sont versionnés.
 
-![Comparaison illustrée des deux trajectoires et courbe des écarts mesurés](../benchmarks/results/orbit-igs12371.svg) Reproduction : `./mvnw -o -B -ntp -Dtest=Sp3OrbitBenchmarkTest test`, puis copier `target/benchmark-orbit-igs12371.csv` dans `benchmarks/results/orbit-igs12371.csv` et exécuter `python3 benchmarks/plot_orbit_pilot.py`. Ce résultat porte sur **un satellite et un jour** ; il mesure un écart orbital et ne donne aucun écart d'heure d'éclipse.
+![Comparaison illustrée des deux trajectoires et courbe des écarts mesurés](../benchmarks/results/orbit-igs12371.svg)
+
+La courbe cumulative suivante montre la répartition des 96 écarts de position. Elle ne représente toujours pas des erreurs d’horaires d’éclipse.
+
+![Répartition cumulative des 96 écarts de position TLE–IGS](../benchmarks/results/orbit-igs12371-cdf.svg) Reproduction : `./mvnw -o -B -ntp -Dtest=Sp3OrbitBenchmarkTest test`, puis copier `target/benchmark-orbit-igs12371.csv` dans `benchmarks/results/orbit-igs12371.csv` et exécuter `python3 benchmarks/plot_orbit_pilot.py`. Ce résultat porte sur **un satellite et un jour** ; il mesure un écart orbital et ne donne aucun écart d'heure d'éclipse.
 
 ### Phase 2 — Vérification géométrique à trajectoire identique
 
