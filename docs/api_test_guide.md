@@ -227,24 +227,11 @@ Pour obtenir des données TLE à jour pour vos tests, vous pouvez consulter ces 
 
 ### Erreurs liées aux données Orekit
 
-Les calculs d'éclipses nécessitent que l'application ait accès à des fichiers de données Orekit spécifiques :
+Le service contrôle le répertoire configuré, UTC, EOP et les éphémérides solaires au démarrage. En cas d’échec, consulter le diagnostic serveur avec le chemin et le composant en cause, puis corriger le jeu de données et redémarrer.
 
-1. **UTC-TAI.history** : Contient l'historique des écarts entre les échelles de temps UTC et TAI
-2. **eopc04_IAU2000.62-now** : Contient les paramètres d'orientation de la Terre (EOP)
+Le jeu par défaut est `orekit-data-master/`. Les paramètres `orekit.data.path` et `orekit.data.validation-date` (ou `OREKIT_DATA_PATH` et `OREKIT_DATA_VALIDATION_DATE`) sont détaillés dans le [README](../README.md#données-orekit). La date de contrôle doit être couverte par les EOP et les éphémérides ; vérifier aussi la couverture des dates des requêtes.
 
-Si vous rencontrez des erreurs 500 liées à ces fichiers, vérifiez :
-
-- Que le dossier `orekit-data` existe à la racine de l'application
-- Que les fichiers sont présents et correctement formatés
-- Que la propriété système `orekit.data.path` pointe vers le bon répertoire
-
-### Messages d'erreur spécifiques Orekit
-
-| Message d'erreur | Cause probable | Solution |
-|------------------|---------------|----------|
-| "no IERS UTC-TAI history data loaded" | Fichier UTC-TAI.history manquant ou mal formaté | Vérifiez le format et le contenu du fichier UTC-TAI.history |
-| "no entries found in IERS UTC-TAI history file" | Format incorrect du fichier UTC-TAI.history | Le fichier doit contenir des dates au format Julian date et des offsets |
-| "unable to read IERS Earth Orientation Parameters" | Fichier eopc04_IAU2000.62-now manquant ou mal formaté | Vérifiez le format et le contenu du fichier EOP |
+Les mises à jour sont préparées hors de l’application. Les fichiers approximatifs générés auparavant en secours ne sont plus acceptés comme remplacement des données officielles.
 
 ### Comment Debugger
 

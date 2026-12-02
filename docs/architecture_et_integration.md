@@ -33,16 +33,16 @@ satellite-eclipse-calculator/
 │   ├── dto/                # Objets de transfert de données
 │   ├── exceptions/         # Gestionnaires d'exceptions
 │   ├── model/              # Modèle de données
-│   ├── service/            # Services métier
-│   │   └── EclipseCalculatorService.java  # Service principal de calcul
-│   ├── utils/              # Utilitaires
-│   │   └── OrekitDataDownloader.java  # Téléchargement/création des données Orekit
+│   ├── service/            # Services métier et chargement des données
+│   │   ├── EclipseCalculatorService.java
+│   │   └── OrekitDataLoader.java
 │   └── SatelliteEclipseCalculatorApplication.java  # Point d'entrée
 ├── src/main/resources/
 │   └── application.properties  # Configuration
-├── orekit-data/           # Répertoire des données Orekit (création automatique)
-│   ├── UTC-TAI.history    # Historique des écarts entre UTC et TAI
-│   └── eopc04_IAU2000.62-now  # Paramètres d'orientation de la Terre
+├── orekit-data-master/    # Jeu de données Orekit versionné
+│   ├── tai-utc.dat
+│   ├── Earth-Orientation-Parameters/
+│   └── DE-430-ephemerides/
 └── pom.xml                # Fichier de configuration Maven
 ```
 
@@ -51,7 +51,7 @@ satellite-eclipse-calculator/
 1. **Controller**: Point d'entrée des requêtes REST
 2. **Service**: Couche métier contenant la logique de calcul
 3. **DTO**: Objets de transfert de données pour les requêtes/réponses
-4. **Utils**: Utilitaires comme OrekitDataDownloader
+4. **Données**: Contexte Orekit validé et conservé par OrekitDataLoader
 
 ### Flux de données
 
@@ -181,44 +181,15 @@ Le serveur démarre sur le port 8081 avec le contexte `/satellite-eclipse`.
 
 ### Séquence de démarrage et chargement des données
 
-Lors du démarrage de l'application, les étapes suivantes se produisent:
+Spring injecte `orekit.data.path` et `orekit.data.validation-date` dans `OrekitDataLoader`. Le chargeur vérifie le répertoire et utilise un contexte privé pour lire UTC/TAI, EOP et les éphémérides solaires. Il calcule une transformation terrestre et la position du Soleil à la date de contrôle avant d’exposer ce contexte au service de calcul.
 
-1. Initialisation du contexte Spring Boot
-2. Exécution de la méthode `initialize()` du service `OrekitDataLoader` (annotation `@PostConstruct`)
-3. Vérification de l'existence du répertoire `orekit-data` et création si nécessaire
-4. Vérification de la présence des fichiers essentiels (`UTC-TAI.history` et `eopc04_IAU2000.62-now`)
-5. Configuration du `DataProvidersManager` d'Orekit pour utiliser les données du répertoire
-6. Démarrage du serveur web et mise à disposition de l'API
-
-```
-[DÉMARRAGE] → [VÉRIFICATION DONNÉES] → [CHARGEMENT OREKIT] → [DÉMARRAGE API]
-```
-
-Les logs afficheront les messages du processus de chargement des données Orekit, y compris les éventuels avertissements ou erreurs.
+Un répertoire absent, des données incomplètes ou illisibles, ou une date de contrôle hors couverture entraînent un échec au démarrage. Aucun répertoire, téléchargement ou fichier approximatif de secours n’est créé.
 
 ### Configuration des données Orekit
 
-#### Structure du répertoire orekit-data
+Le jeu versionné `orekit-data-master/` contient notamment `tai-utc.dat`, `Earth-Orientation-Parameters/IAU-2000/finals2000A.all` et `DE-430-ephemerides/lnxp1990.430`. Les paramètres et leur utilisation sont détaillés dans le [README](../README.md#données-orekit).
 
-```
-orekit-data/
-├── UTC-TAI.history         # Histoire des écarts entre UTC et TAI
-└── eopc04_IAU2000.62-now   # Paramètres d'orientation de la Terre
-```
-
-#### Méthodes d'obtention des données
-
-1. **Création automatique**: Le composant `OrekitDataDownloader` crée automatiquement un ensemble minimal de données lors du premier démarrage.
-
-2. **Téléchargement manuel**: Pour des données plus précises, vous pouvez:
-   - Télécharger manuellement les données Orekit depuis [le dépôt officiel](https://gitlab.orekit.org/orekit/orekit-data)
-   - Placer ces données dans le répertoire `orekit-data` à la racine du projet
-
-3. **Format personnalisé**: Si vous avez besoin de créer manuellement les fichiers:
-   - Le fichier `UTC-TAI.history` doit contenir les écarts entre UTC et TAI au format de date julienne
-   - Le fichier `eopc04_IAU2000.62-now` doit contenir les paramètres d'orientation de la Terre
-
-> **Important**: La précision des calculs d'éclipses dépend directement de la qualité des données Orekit utilisées.
+Pour une autre période, fournir un jeu officiel complet via `OREKIT_DATA_PATH` et choisir une date de contrôle commune aux EOP et aux éphémérides via `OREKIT_DATA_VALIDATION_DATE`. La fraîcheur et la couverture de chaque requête restent à vérifier séparément. Préparer les mises à jour hors de l’application, puis redémarrer.
 
 ## Utilisation du service
 
@@ -237,8 +208,8 @@ Corps de la requête:
 {
   "tle": [
     "ISS (ZARYA)",
-    "1 25544U 98067A   21086.42859439  .00000318  00000-0  16195-4 0  9991",
-    "2 25544  51.6445 354.6522 0003156  48.6176  25.4760 15.48939243277469"
+    "1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9991",
+    "2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334477"
   ],
   "startDate": "2023-01-01T00:00:00Z",
   "endDate": "2023-01-02T00:00:00Z"
@@ -334,23 +305,22 @@ Pour les architectures basées sur les événements:
 **Exemple d'intégration dans le code du simulateur**:
 
 ```java
-// Création d'une instance du service de calcul
-EclipseCalculatorService eclipseService = new EclipseCalculatorService();
-
-// Configuration des données Orekit
-System.setProperty("orekit.data.path", "/chemin/vers/orekit-data");
+// Hors de Spring, fournir explicitement la configuration et valider avant le calcul.
+OrekitDataLoader loader = new OrekitDataLoader("/chemin/vers/orekit-data", "2022-03-26T00:00:00Z");
+loader.initialize();
+EclipseCalculatorService eclipseService = new EclipseCalculatorService(loader);
 
 // Calcul des éclipses pour un satellite
-List<String> tle = Arrays.asList(
+TleData tle = new TleData(
     "ISS (ZARYA)",
-    "1 25544U 98067A   21086.42859439  .00000318  00000-0  16195-4 0  9991",
-    "2 25544  51.6445 354.6522 0003156  48.6176  25.4760 15.48939243277469"
+    "1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9991",
+    "2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334477"
 );
 
-ZonedDateTime startDate = ZonedDateTime.now();
-ZonedDateTime endDate = startDate.plusDays(1);
-
-List<EclipsePeriod> eclipses = eclipseService.calculateEclipsePeriods(tle, startDate, endDate);
+Instant startDate = Instant.parse("2022-03-26T00:00:00Z");
+Instant endDate = startDate.plusSeconds(86400);
+EclipseRequest request = new EclipseRequest(tle, startDate, endDate, 60);
+List<EclipsePeriod> eclipses = eclipseService.calculateEclipsePeriods(request);
 
 // Utilisation des résultats dans le simulateur
 for (EclipsePeriod eclipse : eclipses) {
@@ -368,9 +338,9 @@ for (EclipsePeriod eclipse : eclipses) {
 
 #### Q: J'obtiens une erreur "Orekit data not found"
 **R**: Assurez-vous que:
-1. Le répertoire `orekit-data` existe
-2. Les fichiers de données Orekit sont présents dans ce répertoire
-3. La propriété système `orekit.data.path` pointe vers ce répertoire
+1. `orekit.data.path` (ou `OREKIT_DATA_PATH`) désigne le jeu souhaité, `orekit-data-master/` par défaut.
+2. Les fichiers officiels sont complets et lisibles.
+3. `orekit.data.validation-date` est couverte par les EOP et les éphémérides.
 
 #### Q: Les calculs d'éclipses ne correspondent pas à mes attentes
 **R**: Vérifiez:

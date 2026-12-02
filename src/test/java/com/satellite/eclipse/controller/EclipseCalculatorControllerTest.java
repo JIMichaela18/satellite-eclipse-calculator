@@ -27,11 +27,14 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.satellite.eclipse.model.EclipseRequest;
 import com.satellite.eclipse.service.EclipseCalculatorService;
+import com.satellite.eclipse.exception.InvalidEclipseRequestException;
 
 class EclipseCalculatorControllerTest {
     private static final String REQUEST = """
-            {"tle":{"satelliteName":"test satellite","line1":"line 1","line2":"line 2"},
-             "startDate":"2025-03-25T00:00:00Z","endDate":"2025-03-26T00:00:00Z"}
+            {"tle":{"satelliteName":"test satellite",
+             "line1":"1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9991",
+             "line2":"2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334477"},
+             "startDate":"2022-03-26T00:00:00Z","endDate":"2022-03-26T04:00:00Z"}
             """;
 
     private EclipseCalculatorService service;
@@ -40,7 +43,8 @@ class EclipseCalculatorControllerTest {
     @BeforeEach
     void setUp() {
         service = mock(EclipseCalculatorService.class);
-        mvc = MockMvcBuilders.standaloneSetup(new EclipseCalculatorController(service)).build();
+        mvc = MockMvcBuilders.standaloneSetup(new EclipseCalculatorController(service))
+                .setControllerAdvice(new EclipseApiExceptionHandler()).build();
     }
 
     @Test
@@ -66,6 +70,16 @@ class EclipseCalculatorControllerTest {
                 .andReturn().getResponse().getContentAsString();
         String requestId = new ObjectMapper().readTree(response).get("requestId").asText();
         assertDoesNotThrow(() -> UUID.fromString(requestId));
+    }
+
+    @Test
+    void returnsAClientErrorWhenTheRequestedDataIsNotCovered() throws Exception {
+        when(service.calculateEclipsePeriods(any()))
+                .thenThrow(new InvalidEclipseRequestException("Période hors de la couverture EOP"));
+        mvc.perform(post("/api/eclipse/calculate").contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Période hors de la couverture EOP"))
+                .andExpect(jsonPath("$.stackTrace").doesNotExist());
     }
 
     @ParameterizedTest

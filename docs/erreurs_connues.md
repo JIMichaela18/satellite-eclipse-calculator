@@ -4,112 +4,18 @@ Ce document détaille les erreurs couramment rencontrées lors de l'utilisation 
 
 ## Erreurs relatives aux données Orekit
 
-Les erreurs les plus fréquentes concernent les données Orekit nécessaires au calcul des éclipses.
+Les données sont désormais contrôlées avant le démarrage du service. Le diagnostic serveur indique le chemin et le composant en cause. Le téléchargement implicite et les fichiers approximatifs de secours ont été supprimés.
 
-### 1. Erreur 500 - "no IERS UTC-TAI history data loaded"
+| Diagnostic | Vérification |
+| --- | --- |
+| Répertoire absent ou illisible | Vérifier `orekit.data.path`/`OREKIT_DATA_PATH`, le répertoire courant et les permissions |
+| UTC | Fournir un historique UTC/TAI officiel reconnu par Orekit ; le jeu du dépôt utilise `tai-utc.dat` |
+| EOP | Fournir un historique d’orientation terrestre complet, lisible et couvrant la date de contrôle ; le dépôt utilise `finals2000A.all` |
+| Éphémérides du Soleil (JPL) | Fournir un binaire compatible couvrant la date de contrôle, comme le DE-430 versionné dans le dépôt |
 
-**Problème** : L'application ne peut pas trouver ou charger les données d'historique des écarts entre les échelles de temps UTC et TAI.
+`orekit.data.validation-date`/`OREKIT_DATA_VALIDATION_DATE` vaut `2000-01-01T12:00:00Z` par défaut. Pour un jeu limité à une autre période, choisir un instant couvert par ses EOP et ses éphémérides. Conserver les fichiers officiels et leur format ; une table simplifiée ne remplace pas ces données.
 
-**Symptômes** :
-
-- Erreur 500 lors de l'appel à l'API `/eclipse/calculate`
-- Message d'erreur dans les logs mentionnant "no IERS UTC-TAI history data loaded"
-
-**Causes possibles** :
-
-- Le fichier `UTC-TAI.history` est absent du répertoire `orekit-data`
-- Le fichier `UTC-TAI.history` existe mais son format est incorrect
-- Le chemin vers le répertoire des données Orekit est mal configuré
-
-**Solutions** :
-1. Vérifier l'existence du fichier dans le répertoire `orekit-data`
-2. S'assurer que le fichier respecte le format attendu par Orekit :
-   - Le fichier doit utiliser le format officiel de l'IERS (International Earth Rotation and Reference Systems Service)
-   - Utiliser de préférence le format directement depuis la source officielle : [UTC-TAI.history](https://hpiers.obspm.fr/iers/bul/bulc/UTC-TAI.history)
-   - Exemple de format correct (extrait) :
-     ```
-     ---------------
-     UTC-TAI.history
-     ---------------
-     RELATIONSHIP BETWEEN TAI AND UTC
-     ------------------------------------------------------------------------------- 
-     Limits of validity(at 0h UTC)       TAI - UTC  
-     
-     1961  Jan.  1 - 1961  Aug.  1     1.422 818 0s + (MJD - 37 300) x 0.001 296s
-           Aug.  1 - 1962  Jan.  1     1.372 818 0s +        ""
-     1962  Jan.  1 - 1963  Nov.  1     1.845 858 0s + (MJD - 37 665) x 0.001 123 2s
-     1963  Nov.  1 - 1964  Jan.  1     1.945 858 0s +        ""
-     ```
-   - **Important** : Orekit attend exactement ce format spécifique et non un format générique de dates juliennes
-3. Redémarrer l'application après avoir corrigé les fichiers
-
-**Résolution confirmée** :
-Nous avons résolu ce problème en remplaçant le contenu du fichier UTC-TAI.history par les données officielles de l'IERS, en conservant exactement le format d'origine. Ne pas modifier ou simplifier ce format, même si certaines sections semblent être des commentaires ou de la documentation.
-
-### 2. Erreur 500 - "unable to read IERS Earth Orientation Parameters"
-
-**Problème** : L'application ne peut pas lire ou interpréter les paramètres d'orientation de la Terre.
-
-**Symptômes** :
-
-- Erreur 500 lors de l'appel à l'API
-- Message d'erreur contenant "unable to read IERS Earth Orientation Parameters"
-
-**Causes possibles** :
-
-- Le fichier `eopc04_IAU2000.62-now` est absent
-- Le fichier existe mais son format est incorrect
-- Les données sont incomplètes ou corrompues
-
-**Solutions** :
-1. Vérifier l'existence du fichier `eopc04_IAU2000.62-now` dans le répertoire `orekit-data`
-2. S'assurer que le fichier respecte le format attendu :
-   - Chaque ligne doit contenir une date MJD et plusieurs paramètres d'orientation
-   - Format attendu : `MJD TAI-UTC xp yp UT1-UTC LOD dPsi dEpsilon dX dY`
-   - Exemple :
-     ```
-     59669 37.0 0.043170 0.377392 0.0340052 0.0017792 -0.002710 -0.005254 -0.000239 -0.000268
-     59670 37.0 0.042724 0.377892 0.0339954 0.0024000 -0.002708 -0.005220 -0.000240 -0.000270
-     ```
-3. Redémarrer l'application après correction
-
-### 3. Erreur 500 - "no JPL ephemerides binary files found"
-
-**Problème** : L'application ne trouve pas les fichiers d'éphémérides JPL (Jet Propulsion Laboratory) nécessaires pour certains calculs de positionnement précis.
-
-**Symptômes** :
-
-- Erreur 500 lors de l'appel à l'API `/eclipse/calculate`
-- Message d'erreur dans les logs mentionnant "no JPL ephemerides binary files found"
-- L'erreur peut survenir lorsque les calculs nécessitent une grande précision ou utilisent certaines fonctionnalités spécifiques d'Orekit
-
-**Causes possibles** :
-
-- Les fichiers d'éphémérides JPL sont absents du répertoire `orekit-data`
-- Le téléchargement des fichiers a échoué lors de l'initialisation
-- L'application tente d'utiliser un modèle qui nécessite ces fichiers alors qu'ils ne sont pas disponibles
-
-**Solutions** :
-
-1. Télécharger les fichiers d'éphémérides JPL depuis le site officiel de la NASA/JPL ou via les ressources Orekit
-2. Placer les fichiers dans le répertoire `orekit-data` avec les noms attendus par Orekit
-3. Les fichiers typiquement requis sont:
-   - `de405.binle` ou `de430.binle` (selon la version utilisée)
-   - `de405-masses.binle` ou `de430-masses.binle`
-4. Alternativement, modifier votre code pour utiliser un modèle qui ne dépend pas des éphémérides JPL:
-   ```java
-   // Au lieu d'utiliser:
-   CelestialBody sun = CelestialBodyFactory.getSun();
-   
-   // Utiliser une version qui n'utilise pas les éphémérides JPL:
-   CelestialBody sun = CelestialBodyFactory.getSun(FramesFactory.getEME2000());
-   ```
-
-**Notes importantes** :
-
-- Les fichiers d'éphémérides JPL sont volumineux (plusieurs MB) et contiennent des données astronomiques précises
-- Pour de nombreux calculs d'éclipse standard, ces fichiers ne sont pas strictement nécessaires et des modèles analytiques plus simples peuvent suffire
-- Si vous n'avez pas besoin de la précision extrême des éphémérides JPL, configurer votre application pour utiliser des modèles alternatifs est souvent plus simple
+Après correction du chemin ou des données, redémarrer l’application. Le contrôle au démarrage ne garantit ni la fraîcheur des données ni leur couverture pour toutes les requêtes. Voir la [configuration de référence](../README.md#données-orekit).
 
 ## Erreurs liées aux calculs d'éclipses
 

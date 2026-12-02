@@ -41,22 +41,22 @@ public class EclipseCalculationExample {
             // Exemple de données TLE pour l'ISS (Station Spatiale Internationale)
             TleData issTleData = new TleData(
                     "ISS (ZARYA)",
-                    "1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9990",
-                    "2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334473");
+                    "1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9991",
+                    "2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334477");
 
             // Définir la période pour laquelle calculer les éclipses (24 heures)
-            Instant now = Instant.now();
-            Instant tomorrow = now.plus(24, ChronoUnit.HOURS);
+            Instant start = Instant.parse("2022-03-26T00:00:00Z");
+            Instant end = start.plus(24, ChronoUnit.HOURS);
 
             // Créer la requête de calcul d'éclipse
             EclipseRequest request = new EclipseRequest(
                     issTleData,
-                    now,
-                    tomorrow,
+                    start,
+                    end,
                     60 // Pas de calcul: 60 secondes
             );
 
-            log.info("Calcul des périodes d'éclipse pour l'ISS sur 24 heures à partir de maintenant");
+            log.info("Exemple historique ISS sur 24 heures à partir de {}", start);
 
             // Appeler le service pour calculer les périodes d'éclipse
             List<EclipsePeriod> eclipsePeriods = eclipseCalculatorService.calculateEclipsePeriods(request);
@@ -88,12 +88,12 @@ public class EclipseCalculationExample {
 
         log.info("Calcul des périodes d'éclipse pour le simulateur de batterie");
 
-        // Créer la requête de calcul avec un pas de 10 secondes pour plus de précision
+        // L'échantillonnage est distinct de la convergence du détecteur d'événements.
         EclipseRequest request = new EclipseRequest(
                 tleData,
                 startTime,
                 endTime,
-                10 // Pas de calcul de 10 secondes pour une simulation précise
+                10
         );
 
         // Calculer les périodes d'éclipse
