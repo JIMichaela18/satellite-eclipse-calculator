@@ -27,7 +27,7 @@ class EclipseCalculatorServiceTest {
     static void loadFrozenDataAndFindACompleteEclipse() {
         OrekitDataLoader loader = new OrekitDataLoader("orekit-data-master", "2000-01-01T12:00:00Z");
         loader.initialize();
-        service = new EclipseCalculatorService(loader);
+        service = new EclipseCalculatorService(loader, new EclipseRequestValidator(loader, 7, 100000, 14));
         Instant start = Instant.parse("2022-03-26T00:00:00Z");
         List<EclipsePeriod> periods = calculate(start, start.plusSeconds(4 * 3600));
         assertTrue(periods.size() >= 2, "The frozen orbit should contain several eclipse intervals");

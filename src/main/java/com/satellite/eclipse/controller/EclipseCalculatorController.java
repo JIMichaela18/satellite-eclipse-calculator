@@ -41,9 +41,6 @@ public class EclipseCalculatorController {
         if (request == null || request.getTleData() == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "Le champ tle est requis"));
         }
-        log.info("Réception d'une requête de calcul d'éclipse pour le satellite: {}", 
-                request.getTleData().getSatelliteName());
-        
         try {
             List<EclipsePeriod> eclipsePeriods = eclipseCalculatorService.calculateEclipsePeriods(request);
             return ResponseEntity.ok(eclipsePeriods);

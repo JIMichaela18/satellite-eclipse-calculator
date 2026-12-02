@@ -31,8 +31,10 @@ import com.satellite.eclipse.exception.InvalidEclipseRequestException;
 
 class EclipseCalculatorControllerTest {
     private static final String REQUEST = """
-            {"tle":{"satelliteName":"test satellite","line1":"line 1","line2":"line 2"},
-             "startDate":"2025-03-25T00:00:00Z","endDate":"2025-03-26T00:00:00Z"}
+            {"tle":{"satelliteName":"test satellite",
+             "line1":"1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9991",
+             "line2":"2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334477"},
+             "startDate":"2022-03-26T00:00:00Z","endDate":"2022-03-26T04:00:00Z"}
             """;
 
     private EclipseCalculatorService service;
@@ -41,7 +43,8 @@ class EclipseCalculatorControllerTest {
     @BeforeEach
     void setUp() {
         service = mock(EclipseCalculatorService.class);
-        mvc = MockMvcBuilders.standaloneSetup(new EclipseCalculatorController(service)).build();
+        mvc = MockMvcBuilders.standaloneSetup(new EclipseCalculatorController(service))
+                .setControllerAdvice(new EclipseApiExceptionHandler()).build();
     }
 
     @Test

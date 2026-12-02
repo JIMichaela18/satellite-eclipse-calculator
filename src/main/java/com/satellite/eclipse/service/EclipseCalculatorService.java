@@ -2,43 +2,30 @@ package com.satellite.eclipse.service;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
-import org.hipparchus.geometry.euclidean.threed.Vector3D;
 import org.hipparchus.ode.events.Action;
-import org.hipparchus.util.FastMath;
 import org.orekit.bodies.CelestialBody;
-import org.orekit.bodies.GeodeticPoint;
 import org.orekit.bodies.OneAxisEllipsoid;
 import org.orekit.data.LazyLoadedDataContext;
 import org.orekit.errors.OrekitException;
-import org.orekit.orbits.CartesianOrbit;
 import org.orekit.propagation.Propagator;
 import org.orekit.propagation.SpacecraftState;
-import org.orekit.propagation.analytical.KeplerianPropagator;
 import org.orekit.propagation.analytical.tle.TLE;
 import org.orekit.propagation.analytical.tle.TLEPropagator;
 import org.orekit.propagation.events.EclipseDetector;
-import org.orekit.propagation.events.EventDetector;
 import org.orekit.propagation.events.handlers.EventHandler;
-import org.orekit.propagation.sampling.OrekitFixedStepHandler;
-import org.orekit.propagation.sampling.OrekitStepHandler;
-import org.orekit.propagation.sampling.OrekitStepInterpolator;
 import org.orekit.time.AbsoluteDate;
 import org.orekit.time.UTCScale;
 import org.orekit.utils.Constants;
 import org.orekit.utils.IERSConventions;
-import org.orekit.utils.PVCoordinates;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.satellite.eclipse.model.EclipsePeriod;
 import com.satellite.eclipse.model.EclipseRequest;
-import com.satellite.eclipse.model.TleData;
 import com.satellite.eclipse.exception.InvalidEclipseRequestException;
 
 /**
@@ -49,9 +36,11 @@ public class EclipseCalculatorService {
     private static final Logger logger = LoggerFactory.getLogger(EclipseCalculatorService.class);
 
     private final OrekitDataLoader dataLoader;
+    private final EclipseRequestValidator requestValidator;
 
-    public EclipseCalculatorService(OrekitDataLoader dataLoader) {
+    public EclipseCalculatorService(OrekitDataLoader dataLoader, EclipseRequestValidator requestValidator) {
         this.dataLoader = dataLoader;
+        this.requestValidator = requestValidator;
     }
 
     /**
@@ -61,27 +50,22 @@ public class EclipseCalculatorService {
      * @return Liste des périodes d'éclipse détectées
      */
     public List<EclipsePeriod> calculateEclipsePeriods(EclipseRequest request) {
-        dataLoader.validateCoverage(request.getStartDate(), request.getEndDate());
+        var input = requestValidator.validate(request);
         logger.info("Calcul des périodes d'éclipse pour le satellite: {}", 
                 request.getTleData().getSatelliteName());
         
         try {
             LazyLoadedDataContext context = dataLoader.getDataContext();
             UTCScale utc = context.getTimeScales().getUTC();
-            // Création de l'objet TLE à partir des données
-            TLE tle = new TLE(request.getTleData().getLine1(), request.getTleData().getLine2(), utc);
+            TLE tle = input.tle();
             
             // Convertir les instants Java en dates Orekit
-            AbsoluteDate startDate = new AbsoluteDate(Date.from(request.getStartDate()), 
-                    utc);
-            AbsoluteDate endDate = new AbsoluteDate(Date.from(request.getEndDate()), 
-                    utc);
+            AbsoluteDate startDate = input.startDate();
+            AbsoluteDate endDate = input.endDate();
             
             // Créer le propagateur TLE
             Propagator propagator = TLEPropagator.selectExtrapolator(tle, context.getFrames());
 
-            System.out.println("propagator: " + propagator);
-            
             // Obtenir les corps célestes pour la détection d'éclipse
             CelestialBody sun = context.getCelestialBodies().getSun();
             OneAxisEllipsoid earth = new OneAxisEllipsoid(
@@ -98,7 +82,7 @@ public class EclipseCalculatorService {
                 @Override
                 public void init(SpacecraftState initialState, AbsoluteDate target, EclipseDetector detector) {
                     // The requested window can start after the physical eclipse entry.
-                    entryTime[0] = detector.g(initialState) <= 0.0 ? request.getStartDate() : null;
+                    entryTime[0] = detector.g(initialState) <= 0.0 ? input.start() : null;
                 }
 
                 @Override
@@ -107,10 +91,10 @@ public class EclipseCalculatorService {
                     Instant currentInstant = Instant.ofEpochMilli(
                             currentDate.toDate(utc).getTime());
                     // Keep the millisecond conversion inside the requested window.
-                    if (currentInstant.isBefore(request.getStartDate())) {
-                        currentInstant = request.getStartDate();
-                    } else if (currentInstant.isAfter(request.getEndDate())) {
-                        currentInstant = request.getEndDate();
+                    if (currentInstant.isBefore(input.start())) {
+                        currentInstant = input.start();
+                    } else if (currentInstant.isAfter(input.end())) {
+                        currentInstant = input.end();
                     }
                     
                     if (!increasing) { // Entrée dans l'éclipse
@@ -143,7 +127,7 @@ public class EclipseCalculatorService {
             propagator.addEventDetector(eclipseDetector);
             
             // Configurer le propagateur pour utiliser des pas fixes
-            double stepInSeconds = request.getStepInSeconds();
+            double stepInSeconds = input.stepInSeconds();
             propagator.getMultiplexer().add(stepInSeconds, currentState -> {
                 // Vous pouvez ajouter du traitement supplémentaire à chaque pas si nécessaire
             });
@@ -151,7 +135,7 @@ public class EclipseCalculatorService {
             // Propager l'orbite pour calculer les éclipses
             propagator.propagate(startDate, endDate);
             if (entryTime[0] != null) {
-                addPeriod(eclipsePeriods, entryTime[0], request.getEndDate());
+                addPeriod(eclipsePeriods, entryTime[0], input.end());
             }
             
             logger.info("Calcul terminé. Nombre de périodes d'éclipse trouvées: {}", eclipsePeriods.size());
