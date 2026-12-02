@@ -1,0 +1,62 @@
+# Plan de validation scientifique des éclipses
+
+**Version initiale : 2 décembre 2026.** Branche `validation/scientific-benchmarks`, créée depuis le commit de fusion de la PR #3 (`dd4860c`). Ce texte préenregistre les comparaisons avant de mesurer les écarts. Les 101 tests logiciels et la CI de la PR ne sont pas une mesure de précision physique.
+
+## Question et périmètre
+
+Le service calcule les intervalles d'**ombre totale** de la Terre à partir d'un TLE et d'une fenêtre UTC. On évaluera séparément (1) la propagation du TLE, (2) le calcul géométrique des frontières d'ombre pour une trajectoire fixée, et (3) l'erreur de bout en bout face à une orbite précise. La dernière mesure additionne les erreurs du TLE, des éphémérides, des repères, de la géométrie et de la conversion temporelle ; elle ne permet pas, seule, d'attribuer l'erreur à une ligne de code.
+
+Les sorties à comparer sont `entryTime`, `exitTime` et `durationMinutes`. Une frontière égale au début ou à la fin de la fenêtre est une **borne tronquée**, pas l'instant physique d'entrée ou de sortie ; on l'exclut des statistiques d'instants physiques et on la compte séparément. La version actuelle ne calcule pas la pénombre.
+
+## Sources et cas figé initial
+
+| Rôle | Source | État au 2 décembre |
+|---|---|---|
+| TLE historique | [Archive CelesTrak GPS BIIR-06](https://celestrak.org/norad/archives/legacy/gps2r-06.zip) | Archive de 68 267 octets récupérée ; SHA-256 `fdb39062c1772be63cd8890c11c6c5db5f9197b56e6b2a2c68dd5770662bc51`. Un TLE valide de l'objet NORAD 26605, époque `2003-09-22T12:36:19.352736Z`, est figé dans `benchmarks/fixtures/`. Les 2 102 paires de l'archive satisfont les sommes de contrôle TLE. |
+| Orbite précise | [Produits finaux IGS](https://igs.org/products/) et [accès aux archives](https://connect.igs.org/products-access/) | Fichiers SP3 à cadence de 15 minutes. Candidat pour le 22 septembre 2003 : semaine GPS 1237, jour 1, nom ancien `igs12371.sp3.Z`. Non acquis : les accès HTTPS vérifiés aux miroirs IGN et CDDIS ont expiré. Vérifier le satellite/PRN de l'époque dans le fichier et documenter la méthode d'accès avant comparaison. |
+| Recherche indépendante d'éclipses | [NASA/JPL SPICE, Geometry Finder](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/gf.html) | `GFOCLT`, observateur = satellite, corps occultant = Terre, corps occulté = Soleil, mode `FULL` pour l'ombre totale. Les noyaux de trajectoire, de corps, de temps et de repères restent à figer. |
+| Conversion TLE vers SPICE | [NASA/JPL MKSPK](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/ug/mkspk.html) | Le type SPK 10 accepte des TLE ; conversion à tester sur la même époque et le même identifiant. |
+
+Le [manifeste](../benchmarks/reference-manifest.json) contient la provenance et laisse la précision mesurée à `null`. Les données Orekit présentes dans le dépôt sont des **entrées du modèle** et ne sont pas une référence indépendante de résultat. Les catalogues d'éclipses solaires vus depuis le sol ne répondent pas à la question de l'ombre terrestre vue depuis un satellite.
+
+## Protocole préenregistré
+
+### Phase 0 — Intégrité et synchronisation
+
+Figer versions d'Orekit, SPICE, scripts et noyaux ; conserver URL, taille, SHA-256, date d'acquisition, époque du TLE et identifiants NORAD/PRN. Vérifier les sommes de contrôle, le même satellite, la couverture EOP et solaire, les unités, les repères TEME/terrestre/inertiel, et UTC contre GPS/ET. Comparer les temps sous forme d'instants, avec secondes intercalaires explicites. Un décalage d'une heure ou d'une seconde entière invalide l'essai. Ne calculer aucune statistique si les correspondances ou les conversions ne sont pas prouvées.
+
+### Phase 1 — Vérification orbitale à TLE identique
+
+Pour chaque TLE retenu, calculer position et vitesse à l'époque puis à `−12, −6, 0, +6, +12` heures avec Orekit et une implémentation SGP4 indépendante (SPICE SPK 10 ou vecteurs CelesTrak). Comparer en TEME après conversion de repère documentée. Rapporter l'écart de norme `||r_Orekit − r_ref||` en mètres et `||v_Orekit − v_ref||` en m/s, à chaque décalage ; tracer l'écart orbital en fonction du temps depuis l'époque du TLE. Toute divergence doit être examinée avant d'interpréter les éclipses. Aucun seuil d'« exactitude réelle » n'est déduit de cet accord entre propagateurs qui utilisent tous deux SGP4.
+
+### Phase 2 — Vérification géométrique à trajectoire identique
+
+Exporter la trajectoire Orekit en états datés puis construire une éphéméride SPICE à partir de ces **mêmes états**. Comparer `GFOCLT FULL` aux instants d'entrée/sortie du service, avec même ellipsoïde terrestre, même rayon solaire, mêmes positions du Soleil, mêmes conventions de correction de lumière et même fenêtre. Répéter l'interpolation de trajectoire à 60, 30 et 15 secondes et les paramètres de recherche d'événements jusqu'à convergence. Faire une seconde comparaison avec les éphémérides solaires SPICE pour mesurer l'effet de ce choix de source.
+
+**Objectifs numériques préenregistrés, et non résultats obtenus :** variation des frontières < **0,25 s** entre les deux réglages les plus fins ; puis, avec sources et conventions harmonisées, erreur absolue au 95e percentile ≤ **2 s**, maximum ≤ **5 s**, et **0 événement omis**. Un dépassement ouvre une analyse de géométrie, de temps, de repères ou de résolution ; il n'est pas masqué par un changement a posteriori des seuils.
+
+### Phase 3 — Comparaison indépendante à l'orbite IGS
+
+Comparer le TLE au SP3 du même satellite d'abord **aux époques natives de 15 minutes**, sans interpolation, et relever l'écart spatial. Interpoler ensuite l'orbite SP3 pour trouver les événements entre échantillons ; mesurer l'erreur d'interpolation par retrait d'un point sur deux et prédiction des points retirés. Répéter avec deux ordres d'interpolation et conserver l'écart entre méthodes comme incertitude numérique. Rechercher les éclipses sur l'orbite SP3 par SPICE, puis comparer aux sorties du service. L'écart contient notamment l'erreur de prévision du TLE : le rapport ne l'appellera pas « erreur du détecteur ».
+
+Le premier TLE de septembre 2003 est un **cas d'amorçage**, sans événement garanti. Après vérification d'accès aux SP3 et de l'identité des satellites, figer avant les calculs une cohorte d'au moins **3 satellites GPS**, **5 journées distinctes** et **30 événements complets**. Si la cohorte contient moins de 30 événements, étendre les dates selon une règle écrite avant de regarder les écarts. Utiliser le TLE valide le plus proche de chaque journée, avec les deux frontières dans la politique de ±14 jours de l'API ; enregistrer l'âge réel du TLE. Les jours sans éclipses restent dans le dénominateur de détection. Inclure au moins une fenêtre sans événement, une avec plusieurs événements et des fenêtres tronquées ; distinguer ces tests de comportement des statistiques physiques.
+
+### Phase 4 — Statistiques, courbes et décision
+
+Apparier les événements dans l'ordre chronologique et dans une fenêtre maximale de **30 minutes** ; au-delà, compter séparément faux positifs et événements manqués. Pour chaque frontière non tronquée, définir `Δt = t_service − t_référence` en secondes et publier **effectif N, biais signé, MAE, RMSE, médiane de |Δt|, P95 de |Δt| et maximum de |Δt|**. Pour les durées, publier l'écart absolu en secondes et relatif en %, en excluant les durées de référence nulles. Pour l'orbite, publier les mêmes résumés sur `||Δr||` aux époques SP3 natives et la distribution selon l'âge du TLE. Pour la détection, publier TP/FP/FN, précision et rappel, avec un cas « sans événement » explicite. Calculer des intervalles de confiance bootstrap à 95 % par **journée**, pas par événement corrélé.
+
+Produire les figures avec données tabulaires exportées en CSV : **(1)** chronologie des intervalles service/référence ; **(2)** nuage `t_service` contre `t_référence` avec diagonale ; **(3)** erreur d'entrée et de sortie par événement ; **(4)** courbe de distribution cumulée de `|Δt|` ; **(5)** écart orbital et écart d'éclipse selon l'âge du TLE ; **(6)** erreur d'interpolation SP3 selon le pas. Chaque figure indique unités, source, effectif, fenêtre, version de code et conventions. Conserver les cas extrêmes individuels pour diagnostic.
+
+**Décision à prendre après mesures :** la phase 2 a les seuils de cohérence ci-dessus ; pour la phase 3, publier les écarts observés et leur incertitude avant de proposer une tolérance d'usage. Un seuil universel de précision orbitale pour un TLE serait injustifié sans mission, âge des éléments et besoin opérationnel définis. Aucune valeur de biais, de RMSE ou de P95 n'est encore disponible.
+
+## Planning de travail proposé
+
+| Dates 2026 | Travail | Effort | Livrable vérifiable |
+|---|---|---:|---|
+| 2–3 décembre | Figement du protocole, fixture TLE, accès IGS et correspondance PRN | 2 h | Manifeste, checksums, SP3 vérifié ou blocage documenté |
+| 4–5 décembre | Comparateur d'orbites et conversions de repères/temps | 3 h | CSV d'écarts position/vitesse, contrôle d'unités |
+| 7–8 décembre | Référence SPICE `FULL`, convergence numérique et cas tronqués | 3 h | Instants de référence et diagnostic de phase 2 |
+| 9–10 décembre | Comparaison SP3/TLE et cohorte multi-satellites | 3 h | Résultats bruts et appariement vérifiable |
+| 11–12 décembre | Statistiques, six courbes, revue des cas extrêmes | 5 h | Rapport chiffré, figures, limites et décision |
+
+**Total : 16 heures** sur deux semaines, sous réserve d'accès aux SP3 et aux outils SPICE. Si les données précises ne sont pas accessibles, publier les phases 0–2 avec leur propre portée, puis déplacer la phase 3 et ses chiffres sans fabriquer de valeurs.

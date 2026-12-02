@@ -1,0 +1,36 @@
+{
+  "status": "seed_fixture_only_no_orbit_or_eclipse_comparison_yet",
+  "satellite": {
+    "name": "GPS BIIR-06",
+    "norad_id": 26605,
+    "historical_prn": "to_confirm_from_official_mapping_at_test_epoch"
+  },
+  "tle": {
+    "source": "https://celestrak.org/norad/archives/legacy/gps2r-06.zip",
+    "archive_sha256": "fdb39062c1772be63cd8890c11c6c5cdb5f9197b56e6b2a2c68dd5770662bc51",
+    "archive_bytes": 68267,
+    "fixture_path": "benchmarks/fixtures/gps_biir06_2003-09-22.tle",
+    "fixture_sha256": "30b5f3befaa5614f355f5baaf7aa0409e173867c8af7c441684745355cb5fac4",
+    "epoch_utc": "2003-09-22T12:36:19.352736Z",
+    "format_and_checksum_verified": true,
+    "archive_total_pairs": 2102
+  },
+  "candidate_igs": {
+    "date_utc": "2003-09-22",
+    "gps_week": 1237,
+    "gps_day": 1,
+    "filename_legacy": "igs12371.sp3.Z",
+    "source_catalog": "https://connect.igs.org/products-access/",
+    "acquired": false,
+    "access_note": "HTTPS checks to IGN and CDDIS timed out; test official mirrors or Earthdata authentication before fixing a reference file"
+  },
+  "reference_event_method": {
+    "source": "https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/gf.html",
+    "function": "GFOCLT",
+    "occlusion": "FULL",
+    "observer": "spacecraft",
+    "front": "EARTH",
+    "back": "SUN"
+  },
+  "measured_precision": null
+}
