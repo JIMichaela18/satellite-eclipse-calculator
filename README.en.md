@@ -2,6 +2,8 @@
 
 **Language:** [English](README.en.md) · [Français](README.md)
 
+**Help wanted:** [Open scientific validation tasks](https://github.com/MdialloC19/satellite-eclipse-calculator/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) · [Contribution guide](CONTRIBUTING.md)
+
 A Java 17 and Spring Boot service that computes when a satellite enters and leaves **Earth's umbra** using a two-line element set (TLE) and Orekit. It can supply eclipse intervals to a satellite battery simulation. The service reports the portion of each eclipse inside the requested time window.
 
 ![Sun, Earth, the satellite orbit, and the umbra and penumbra; schematic, not to scale](benchmarks/figures/eclipses-schema.svg)
@@ -147,3 +149,9 @@ python3 benchmarks/summarize_orbit_cohort.py
 A battery simulator can call the endpoint for a satellite and time window, then use the returned umbra intervals to set solar input during that window. Consumers should treat clipped endpoints as window boundaries and handle HTTP `400` before using a result. The application currently uses an in-memory H2 database and enables the H2 console; its deployment configuration needs review before production use.
 
 For startup failures, check the server log for the missing UTC, EOP, ITRF, or JPL component and verify `OREKIT_DATA_PATH` and `OREKIT_DATA_VALIDATION_DATE`. See the [existing troubleshooting notes (French)](docs/erreurs_connues.md).
+
+## Contributing — help wanted
+
+We welcome help with [SP3 interpolation validation (#5)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/5) and [independent SPICE shadow-geometry validation (#6)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). The [eclipse-time comparison (#7)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) and [final statistical assessment (#8)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) follow those two foundations. Please comment on an issue before starting to coordinate scope. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, test commands, data requirements, and pull request guidance.
+
+Original project code and documentation are licensed under [Apache-2.0](LICENSE). Third-party scientific data have separate source terms and attribution; see [DATA_SOURCES.md](DATA_SOURCES.md).
