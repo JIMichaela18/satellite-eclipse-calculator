@@ -2,6 +2,8 @@
 
 **Langue :** [Français](README.md) · [English](README.en.md)
 
+**Aide recherchée :** [Tâches de validation scientifique ouvertes](https://github.com/MdialloC19/satellite-eclipse-calculator/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) · [Guide de contribution](CONTRIBUTING.md)
+
 Ce service Java 17 et Spring Boot calcule les périodes pendant lesquelles un satellite entre dans **l’ombre totale de la Terre**, à partir d’un TLE et de la bibliothèque Orekit. Il peut fournir ces périodes à une simulation de batterie satellite. Chaque réponse est limitée à la fenêtre temporelle demandée.
 
 ![Soleil, Terre, orbite du satellite, ombre totale et pénombre ; schéma hors échelle](benchmarks/figures/eclipses-schema.svg)
@@ -147,3 +149,9 @@ python3 benchmarks/summarize_orbit_cohort.py
 Un simulateur de batterie peut appeler l’API pour un satellite et une période, puis utiliser les intervalles d’ombre totale pour déterminer l’apport solaire. Il doit traiter les bornes tronquées comme des limites de fenêtre et gérer les réponses HTTP `400` avant d’utiliser un résultat. L’application emploie actuellement une base H2 en mémoire et active sa console ; sa configuration de déploiement doit être revue avant un usage en production.
 
 Si le démarrage échoue, vérifier dans les journaux les composants UTC, EOP, ITRF ou JPL concernés, ainsi que `OREKIT_DATA_PATH` et `OREKIT_DATA_VALIDATION_DATE`. Voir aussi le [guide des erreurs](docs/erreurs_connues.md).
+
+## Contribuer — aide recherchée
+
+Nous cherchons de l’aide pour [valider l’interpolation SP3 (#5)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/5) et [construire la référence indépendante SPICE (#6)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). La [comparaison des horaires d’éclipse (#7)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) et le [bilan statistique final (#8)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) dépendent de ces premières étapes. Signalez sur l’issue le périmètre que vous souhaitez prendre. Le [guide de contribution](CONTRIBUTING.md) explique l’installation, les tests, les données et les PR.
+
+Le code et la documentation originaux du projet sont sous [licence Apache-2.0](LICENSE). Les données scientifiques tierces ont leurs propres conditions et attributions, détaillées dans [DATA_SOURCES.md](DATA_SOURCES.md).
