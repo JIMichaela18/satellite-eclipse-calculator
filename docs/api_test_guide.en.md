@@ -34,7 +34,7 @@ The API expects a JSON request in the following format:
 
 ### Sample TLE Data
 
-Below is a verified Iridium-133 TLE example that was accepted by the live API.
+The following examples demonstrate API requests using different satellite TLE records. The GPS BIIR-07 example is intentionally invalid and is included to demonstrate the API's HTTP 400 validation response.
 
 #### 1. International Space Station (ISS)
 
@@ -82,7 +82,7 @@ Below is a verified Iridium-133 TLE example that was accepted by the live API.
 }
 ```
 
-#### 4. GPS IIR-M Satellite (PRN 07)
+#### 4. GPS IIR-M Satellite (PRN 07) — Intentionally Invalid TLE
 
 ```json
 {
@@ -93,6 +93,16 @@ Below is a verified Iridium-133 TLE example that was accepted by the live API.
   },
   "startDate": "2025-03-25T00:00:00Z",
   "endDate": "2025-03-26T00:00:00Z"
+}
+```
+
+**Expected response:** HTTP 400 Bad Request
+
+The API rejects this request because both TLE lines have invalid checksums.
+
+```json
+{
+  "error": "Invalid TLE: check the format, identifiers, and checksums."
 }
 ```
 
@@ -362,7 +372,7 @@ If validation fails:
 
 - Check the server diagnostic messages for the affected file path and component. Correct the dataset configuration or replace the invalid data. Restart the application.
 - The default dataset directory is orekit-data-master/. The following configuration parameters are available: `OREKIT_DATA_PATH` or `orekit.data.path` and `OREKIT_DATA_VALIDATION_DATE` or `orekit.data.validation-date`
-- For configuration defaults and additional details, refer to [README](../README.en.md#orekit-data). 
+- For configuration defaults and additional details, refer to [README](../README.en.md#orekit-data).
 - The validation date must be covered by the available EOP and ephemeris data. You should also verify that the requested calculation dates fall within the available data coverage.
 - Dataset updates must be prepared outside the application. Previously generated approximate fallback files are no longer accepted as substitutes for the official Orekit datasets.
 
@@ -376,5 +386,4 @@ If you encounter any issues, verify the following:
 4. Check the server logs for error details. Increase the logging level to DEBUG for more detailed information.
 5. Verify that the Orekit data files are correctly configured and accessible.
 
-Note: The sample TLE datasets and dates above have been preserved from the original document. Some TLE records are from 2022 or 2025 and may be outdated for calculations in 2026. For accurate orbital predictions, use current TLE data from a reliable source.
-
+**Note:** The satellite TLE examples in this guide are fixed reference examples and may become outdated over time. For more reliable orbital predictions, obtain current TLE data from a trusted source and use records with epochs close to the requested calculation dates.
