@@ -96,7 +96,7 @@ The following examples demonstrate API requests using different satellite TLE re
 }
 ```
 
-**Expected response:** HTTP 400 Bad Request
+Response: HTTP `400`
 
 The API rejects this request because both TLE lines have invalid checksums.
 
@@ -340,7 +340,7 @@ A null `tle` field is a complete, reproducible bad-request example:
 Response: HTTP `400`
 
 ```json
-{"error":"Le champ tle est requis"}
+{"error":"The tle field is required"}
 ```
 
 ### Reversed-Date Example
@@ -361,7 +361,7 @@ Response: HTTP `400`
 Response: HTTP `400`
 
 ```json
-{"error":"startDate doit précéder endDate"}
+{"error":"startDate must be before endDate."}
 ```
 
 ### Orekit Data-Related Errors
